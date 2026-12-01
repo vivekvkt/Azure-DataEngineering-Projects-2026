@@ -1,0 +1,23 @@
+--Check Streams:
+SHOW STREAMS;
+
+
+--Check Stream Metadata:
+SELECT *
+FROM CUSTOMER_STREAM;
+
+
+---Check Pending Records:
+SELECT COUNT(*)
+FROM CUSTOMER_STREAM;
+
+
+--Same for:
+-- SELECT COUNT(*)
+-- FROM AGENT_STREAM;
+
+-- SELECT COUNT(*)
+-- FROM POLICY_STREAM;
+
+-- SELECT COUNT(*)
+-- FROM CLAIM_STREAM;

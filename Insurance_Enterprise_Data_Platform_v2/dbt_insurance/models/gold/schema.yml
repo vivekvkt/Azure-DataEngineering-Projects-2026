@@ -1,0 +1,27 @@
+version: 2
+
+models:
+
+  - name: agent_performance
+    columns:
+      - name: agent_id
+        tests:
+          - not_null
+
+  - name: claim_summary
+    columns:
+      - name: claim_status
+        tests:
+          - not_null
+
+  - name: fraud_analytics
+    columns:
+      - name: fraud_cases
+        tests:
+          - not_null
+
+  - name: revenue_kpis
+    columns:
+      - name: policy_type
+        tests:
+          - not_null

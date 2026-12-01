@@ -1,0 +1,47 @@
+version: 2
+
+sources:
+
+  - name: bronze
+    database: INSURANCE_DWH
+    schema: BRONZE
+
+    tables:
+      - name: customers
+      - name: agents
+      - name: policies
+      - name: claims
+
+  - name: silver
+    database: INSURANCE_DWH
+    schema: SILVER
+
+    tables:
+
+      - name: dim_customers
+        columns:
+          - name: customer_id
+            tests:
+              - unique
+              - not_null
+
+      - name: dim_agents
+        columns:
+          - name: agent_id
+            tests:
+              - unique
+              - not_null
+
+      - name: dim_policies
+        columns:
+          - name: policy_id
+            tests:
+              - unique
+              - not_null
+
+      - name: fct_claims
+        columns:
+          - name: claim_id
+            tests:
+              - unique
+              - not_null

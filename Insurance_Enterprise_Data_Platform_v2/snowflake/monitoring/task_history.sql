@@ -1,0 +1,21 @@
+--Track Snowflake Task Executions
+SELECT *
+FROM TABLE(
+    INFORMATION_SCHEMA.TASK_HISTORY()
+)
+ORDER BY SCHEDULED_TIME DESC;
+
+
+
+--Simplified Monitoring Query
+
+-- SELECT
+--     NAME,
+--     STATE,
+--     SCHEDULED_TIME,
+--     COMPLETED_TIME,
+--     ERROR_MESSAGE
+-- FROM TABLE(
+--     INFORMATION_SCHEMA.TASK_HISTORY()
+-- )
+-- ORDER BY SCHEDULED_TIME DESC;
