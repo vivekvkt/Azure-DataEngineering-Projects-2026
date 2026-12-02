@@ -82,8 +82,12 @@ Deletes
 
 Streams allow downstream processes to consume only changed records.
 
-5. What Are Snowflake Tasks?
+
+<h3 align="center">🏗️ 5. What Are Snowflake Tasks? </h3>
+
+
 Q. Explain Snowflake Tasks.
+
 Answer
 
 Tasks are Snowflake's scheduling mechanism.
@@ -92,20 +96,34 @@ They automate SQL execution on a schedule.
 
 In my project, Tasks read from Streams and populate Silver tables using MERGE statements every 5 minutes.
 
-6. Difference Between Stream and Task
-Q. Difference between Stream and Task?
-Answer
-Stream	Task
-Captures changes	Executes processing
-CDC object	Scheduler
-Stores changed records	Runs SQL
-Tracks DML	Automates pipelines
 
-Simple explanation:
+<h3 align="center">🏗️ 6. Difference Between Stream and Task </h3>
+
+
+## Q. Difference between Stream and Task?
+
+### Answer
+
+| Stream                    | Task |
+|-----------------          |---------|
+| Captures changes          | Executes processing |
+| CDC object                | Scheduler |
+| Stores changed records    | Runs SQL |
+| Tracks DML operations     | Automates SQL execution |
+
+### Simple Explanation
+
+
+```text
+Stream = What changed?
+
+Task = What should be done with the change?
 
 
 Stream = What changed?
+
  
+
 Task = What should I do with the change?
 7. Duplicate Row Problem
 Q. What issue did you face?
