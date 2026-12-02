@@ -1,242 +1,455 @@
-# 🚀 Insurance Data Engineering Pipeline
+# 🚀 Insurance Enterprise Data Platform v2
 
-### End-to-End Data Engineering Project using PostgreSQL, Apache Airflow, Snowflake, dbt & Power BI
-
-<p align="center">
-  <img src="https://github.com/vivekvkt/Azure-DataEngineering-Projects-2026/blob/main/Insurance_project_with_airflow_dbt_snowflake_postgresql/architecture/flow.png" width="900">
-</p>
+### End-to-End Data Engineering Platform using PostgreSQL, Apache Airflow, Snowflake CDC, Streams, Tasks, dbt Snapshots, Data Quality Testing & Power BI
 
 ---
 
-# 📌 Project Overview
+## 📌 Project Overview
 
-This project demonstrates a modern **Data Engineering pipeline** that automates data ingestion, transformation, testing, and reporting using industry-standard tools.
+This project demonstrates an enterprise-grade insurance data platform built using modern Data Engineering practices.
 
-The pipeline extracts insurance data from **PostgreSQL**, orchestrates workflows with **Apache Airflow**, loads raw data into **Snowflake Bronze**, transforms it into **Silver** and **Gold** layers using **dbt**, validates data quality through **dbt tests**, and finally visualizes business insights in **Power BI**.
+The platform captures incremental changes from PostgreSQL, processes them through Apache Airflow, loads raw data into Snowflake Bronze, automatically propagates changes using Snowflake Streams and Tasks, maintains historical records using dbt Snapshots (SCD Type 2), validates data quality with dbt Tests, and serves business-ready analytics through Gold models for Power BI reporting.
 
-This project follows the **Medallion Architecture (Bronze → Silver → Gold)**.
+
+
+<p align="center">
+  <img src="Insurance_Enterprise_Data_Platform_v2/architecture/Insurance Enterprise Data Platform Architecture.png" width="900">
+</p>
+
+The solution follows the Medallion Architecture:
+
+```text
+Bronze → Silver → Gold
+```
+
+while implementing:
+
+- CDC (Change Data Capture)
+- Watermark-based Incremental Loading
+- Snowflake Streams
+- Snowflake Tasks
+- Automated Deduplication
+- SCD Type 2 Historical Tracking
+- Data Quality Testing
+- Business Analytics Models
 
 ---
 
 # 🏗️ Architecture
 
+architecture/Insurance_Enterprise_Data_Platform_v2_Architecture.png
+
+---
+
+# 🔄 End-to-End Data Flow
+
 ```text
-            PostgreSQL
-                 │
-                 ▼
-          Apache Airflow
-                 │
-                 ▼
-       Snowflake Bronze Layer
-                 │
-                 ▼
-              dbt run
-                 │
-      ┌──────────┴──────────┐
-      ▼                     ▼
- Silver Models         Gold Models
-                 │
-                 ▼
-             dbt test
-                 │
-                 ▼
-              Power BI
+PostgreSQL
+      │
+      ▼
+Apache Airflow CDC DAG
+      │
+      ▼
+Snowflake Bronze Layer
+      │
+      ▼
+Snowflake Streams
+      │
+      ▼
+Snowflake Tasks
+      │
+      ▼
+Snowflake Silver Layer
+      │
+      ▼
+dbt Snapshots (SCD Type 2)
+      │
+      ▼
+dbt Gold Models
+      │
+      ▼
+dbt Data Quality Tests
+      │
+      ▼
+Power BI Dashboards
 ```
 
 ---
 
-# 🔄 Pipeline Workflow
+# 📊 Business Domain
 
-### Step 1
+The project processes insurance data for:
 
-Data is stored inside **PostgreSQL**.
+- Customers
+- Agents
+- Policies
+- Claims
 
-↓
+Business use cases include:
 
-### Step 2
+- Customer Analytics
+- Policy Analytics
+- Fraud Detection
+- Revenue Analysis
+- Agent Performance Tracking
+- Claim Processing Analytics
 
-Apache Airflow schedules and orchestrates the pipeline.
+---
 
-↓
+# 🏛️ Medallion Architecture
 
-### Step 3
+## 🥉 Bronze Layer
 
-Raw data is loaded into the **Snowflake Bronze Layer**.
+### Purpose
 
-↓
+Raw ingestion layer.
 
-### Step 4
+### Tables
 
-dbt transforms raw data into cleaned **Silver Models**.
+```text
+CUSTOMERS
+AGENTS
+POLICIES
+CLAIMS
+```
 
-↓
+### Features
 
-### Step 5
+- Raw data storage
+- Incremental CDC loads
+- Historical preservation
+- Minimal transformation
 
-Business-ready **Gold Models** are generated.
+---
 
-↓
+## 🟪 CDC Processing Layer
 
-### Step 6
+### Snowflake Streams
 
-dbt executes automated data quality tests.
+```text
+CUSTOMER_STREAM
+AGENT_STREAM
+POLICY_STREAM
+CLAIM_STREAM
+```
 
-↓
+### Purpose
 
-### Step 7
+Capture:
 
-Power BI connects to Gold models for reporting and dashboards.
+```text
+INSERT
+UPDATE
+DELETE
+```
+
+events automatically.
+
+---
+
+### Snowflake Tasks
+
+```text
+LOAD_CUSTOMERS_TASK
+LOAD_AGENTS_TASK
+LOAD_POLICIES_TASK
+LOAD_CLAIMS_TASK
+```
+
+### Features
+
+- Automated execution
+- MERGE processing
+- Incremental updates
+- Deduplication logic
+
+---
+
+### Deduplication Strategy
+
+Implemented using:
+
+```sql
+ROW_NUMBER() OVER (
+    PARTITION BY BUSINESS_KEY
+    ORDER BY UPDATED_AT DESC
+)
+```
+
+Business keys:
+
+```text
+CUSTOMER_ID
+AGENT_ID
+POLICY_ID
+CLAIM_ID
+```
+
+This guarantees:
+
+```text
+Latest Record Wins
+```
+
+and prevents duplicate key issues.
+
+---
+
+## 🥈 Silver Layer
+
+### Purpose
+
+Business-cleaned and conformed data layer.
+
+### Tables
+
+```text
+DIM_CUSTOMERS
+DIM_AGENTS
+DIM_POLICIES
+FCT_CLAIMS
+```
+
+### Features
+
+- Data cleansing
+- Standardization
+- CDC processing
+- Deduplicated records
+- Business transformations
+
+---
+
+## 🕒 Historical Layer (dbt Snapshots)
+
+### Purpose
+
+Maintain full history using Slowly Changing Dimensions (SCD Type 2).
+
+### Snapshots
+
+```text
+customer_snapshot
+agent_snapshot
+policy_snapshot
+claim_snapshot
+```
+
+### Tracking Columns
+
+```text
+DBT_VALID_FROM
+DBT_VALID_TO
+DBT_SCD_ID
+```
+
+### Example
+
+```text
+Customer 1
+
+Chicago
+      ↓
+
+Mumbai
+      ↓
+
+Bangalore
+```
+
+All historical versions remain available.
+
+---
+
+## 🥇 Gold Layer
+
+### Purpose
+
+Business-ready analytics layer.
+
+### Models
+
+#### agent_performance
+
+Measures:
+
+- Total Claims
+- Claim Amount
+- Approved Amount
+
+---
+
+#### claim_summary
+
+Measures:
+
+- Claims by Status
+- Total Claim Amount
+- Total Approved Amount
+
+---
+
+#### fraud_analytics
+
+Measures:
+
+- Fraud Cases
+- Fraud Amount
+- Average Fraud Loss
+
+---
+
+#### revenue_kpis
+
+Measures:
+
+- Premium Revenue
+- Coverage Amount
+- Policy Counts
+
+---
+
+# ⚙️ Airflow Implementation
+
+### CDC DAG Features
+
+- Incremental Extraction
+- Watermark Tracking
+- Automated Scheduling
+- Error Handling
+- Monitoring Support
+
+### Source Tracking Column
+
+```text
+updated_at
+```
+
+### Benefits
+
+- Reduced processing time
+- Lower Snowflake compute cost
+- Faster pipeline execution
+
+---
+
+# 🧪 Data Quality Framework
+
+Implemented using dbt tests.
+
+### Test Types
+
+```text
+Unique Tests
+Not Null Tests
+```
+
+### Validated Entities
+
+```text
+CUSTOMER_ID
+AGENT_ID
+POLICY_ID
+CLAIM_ID
+```
+
+### Latest Results
+
+```text
+PASS = 20
+WARN = 0
+ERROR = 0
+```
 
 ---
 
 # 🛠️ Technology Stack
 
-| Tool           | Purpose                |
-| -------------- | ---------------------- |
-| PostgreSQL     | Source Database        |
+| Technology | Purpose |
+|------------|----------|
+| PostgreSQL | Source Database |
 | Apache Airflow | Workflow Orchestration |
-| Snowflake      | Cloud Data Warehouse   |
-| dbt            | Data Transformation    |
-| Docker         | Containerization       |
-| Python         | ETL Development        |
-| SQL            | Data Transformation    |
-| Power BI       | Dashboard & Reporting  |
+| Snowflake | Cloud Data Warehouse |
+| Snowflake Streams | CDC Processing |
+| Snowflake Tasks | Automation Layer |
+| dbt | Transformations |
+| dbt Snapshots | SCD Type 2 |
+| Python | ETL Development |
+| SQL | Data Processing |
+| Docker | Containerization |
+| Power BI | Visualization |
 
 ---
 
 # 📂 Project Structure
 
 ```text
-Insurance_project_with_airflow_dbt_snowflake_postgresql/
+Insurance_Enterprise_Data_Platform_v2
+
 │
-├── airflow/
-│   ├── dags/
-│   ├── plugins/
+├── airflow-docker
+│   ├── dags
+│   ├── plugins
 │   └── docker-compose.yml
 │
-├── dbt/
-│   ├── models/
-│   │   ├── bronze/
-│   │   ├── silver/
-│   │   └── gold/
-│   ├── tests/
+├── dbt_insurance
+│   │
+│   ├── models
+│   │   ├── sources.yml
+│   │   ├── schema.yml
+│   │   ├── silver
+│   │   └── gold
+│   │
+│   ├── snapshots
+│   │   ├── customer_snapshot.sql
+│   │   ├── agent_snapshot.sql
+│   │   ├── policy_snapshot.sql
+│   │   └── claim_snapshot.sql
+│   │
 │   └── dbt_project.yml
 │
-├── architecture/
-│   └── flow.png
+├── architecture
 │
-├── powerbi/
-│
-├── sql/
+├── powerbi
 │
 └── README.md
 ```
 
 ---
 
-# ⚙️ Setup
-
-## Clone Repository
-
-```bash
-git clone https://github.com/vivekvkt/Azure-DataEngineering-Projects-2026.git
-
-cd Insurance_project_with_airflow_dbt_snowflake_postgresql
-```
-
----
-
-# 🐳 Start Airflow
-
-```bash
-docker compose up -d
-```
-
-Verify running containers:
-
-```bash
-docker ps
-```
-
----
-
-# 📦 Install dbt Inside Airflow Containers
-
-Since dbt is executed from Airflow tasks, install **dbt-core** and **dbt-snowflake** inside both Scheduler and Worker containers.
-
-## Scheduler Container
-
-Open the scheduler container:
-
-```bash
-docker exec -it airflow-docker-airflow-scheduler-1 bash
-```
-
-Install dbt:
-
-```bash
-pip install dbt-core dbt-snowflake
-```
-
-Verify installation:
-
-```bash
-dbt --version
-```
-
----
-
-## Worker Container
-
-Open another terminal.
-
-Enter the worker container:
-
-```bash
-docker exec -it airflow-docker-airflow-worker-1 bash
-```
-
-Install dbt:
-
-```bash
-pip install dbt-core dbt-snowflake
-```
-
-Verify installation:
-
-```bash
-dbt --version
-```
-
----
-
 # ▶️ Running dbt
 
-## Check Connection
+### Validate Project
 
 ```bash
-dbt debug
+dbt parse
 ```
 
-## Execute Models
+### Execute Models
 
 ```bash
 dbt run
 ```
 
-## Run Data Quality Tests
+### Run Snapshots
+
+```bash
+dbt snapshot
+```
+
+### Execute Data Quality Tests
 
 ```bash
 dbt test
 ```
 
-## Generate Documentation
+### Generate Documentation
 
 ```bash
 dbt docs generate
 ```
 
-## Serve Documentation
+### Serve Documentation
 
 ```bash
 dbt docs serve
@@ -244,90 +457,45 @@ dbt docs serve
 
 ---
 
-# 📊 Medallion Architecture
+# 📈 Power BI Dashboards
 
-## 🥉 Bronze Layer
+Power BI connects directly to Gold models.
 
-* Raw data from PostgreSQL
-* No business transformations
-* Historical data preserved
+Dashboards include:
 
-## 🥈 Silver Layer
-
-* Data cleaning
-* Data standardization
-* Duplicate removal
-* Business rule implementation
-
-## 🥇 Gold Layer
-
-* Business-ready datasets
-* Reporting tables
-* KPI calculations
-* Analytics-ready models
+- Executive Dashboard
+- Claims Dashboard
+- Revenue Dashboard
+- Fraud Analytics Dashboard
+- Agent Performance Dashboard
 
 ---
 
-# ✅ Data Quality Checks
+# ✅ Key Achievements
 
-The project validates data quality using **dbt tests**, including:
-
-* Not Null Tests
-* Unique Tests
-* Relationship Tests
-* Accepted Values Tests
-* Custom Business Rules
-
----
-
-# 📈 Power BI Dashboard
-
-Power BI connects directly to the **Gold Layer** in Snowflake to build:
-
-* Executive Dashboard
-* KPI Dashboard
-* Sales Analysis
-* Insurance Analytics
-* Customer Insights
+- CDC Architecture Implementation
+- Incremental Loading Framework
+- Snowflake Streams & Tasks
+- Automated Deduplication
+- SCD Type 2 Historical Tracking
+- Medallion Architecture
+- Gold Analytics Layer
+- Data Quality Framework
+- RBAC Security
+- Monitoring Framework
+- Dockerized Environment
 
 ---
 
-# 🚀 Key Features
+# 🚀 Future Enhancements
 
-* End-to-End Data Engineering Pipeline
-* Apache Airflow Workflow Orchestration
-* Snowflake Medallion Architecture
-* dbt Transformations
-* Automated Data Quality Testing
-* Dockerized Development Environment
-* Power BI Reporting
-* Documentation Generation
-* Modular & Scalable Design
-
----
-
-# 📚 Useful dbt Commands
-
-| Command             | Description                                 |
-| ------------------- | ------------------------------------------- |
-| `dbt debug`         | Verify project configuration and connection |
-| `dbt run`           | Execute all dbt models                      |
-| `dbt test`          | Run data quality tests                      |
-| `dbt docs generate` | Generate project documentation              |
-| `dbt docs serve`    | Launch dbt documentation locally            |
-
----
-
-# 🎯 Future Enhancements
-
-* CI/CD with GitHub Actions
-* Incremental dbt Models
-* Data Freshness Tests
-* Airflow Email / Slack Notifications
-* Great Expectations Integration
-* Power BI Deployment Pipeline
-* Unit Testing for ETL
-* Data Lineage & Metadata
+- GitHub Actions CI/CD
+- Automated Snapshot Scheduling
+- Data Freshness Monitoring
+- Great Expectations Integration
+- Data Lineage & Metadata
+- Enterprise Monitoring Dashboard
+- Power BI Deployment Pipeline
 
 ---
 
@@ -339,18 +507,20 @@ Power BI connects directly to the **Gold Layer** in Snowflake to build:
 
 ### Skills
 
-* Python
-* SQL
-* Apache Airflow
-* dbt
-* Snowflake
-* PostgreSQL
-* Azure Data Factory
-* Azure Databricks
-* Azure Synapse Analytics
-* Docker
-* Power BI
+- Python
+- SQL
+- Apache Airflow
+- Snowflake
+- Snowflake Streams
+- Snowflake Tasks
+- dbt
+- PostgreSQL
+- Docker
+- Power BI
+- Azure Data Factory
+- Azure Databricks
+- Azure Synapse Analytics
 
 ---
 
-⭐ **If you found this project useful, please consider giving it a Star on GitHub!**
+⭐ If you found this project useful, consider giving it a Star on GitHub!
