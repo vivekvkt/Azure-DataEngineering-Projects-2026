@@ -4,14 +4,14 @@
 <img src="https://github.com/vivekvkt/Azure-DataEngineering-Projects-2026/blob/main/Insurance_Enterprise_Data_Platform_v2/architecture/Insurance_Enterprise_Data_Platform_Architecture.png" alt="Insurance Enterprise Data Platform Architecture" width="900">
 </p>
 
-```text
+
 
 <h3 align="center">🏗️ 1. Explain Your Project (Most Important) </h3>
 
 
-Q. Explain your Insurance Enterprise Data Platform.
+## Q. Explain your Insurance Enterprise Data Platform.
 
-Answer
+### Answer
 
 I built an end-to-end Insurance Enterprise Data Platform using PostgreSQL, Apache Airflow, Snowflake, dbt, and Power BI.
 
@@ -29,10 +29,10 @@ Finally, Power BI consumes the Gold layer for reporting and dashboards.
 <h3 align="center">🏗️ 2. Why CDC? </h3>
 
 
-Q. Why didn't you do full load every day?
+## Q. Why didn't you do full load every day?
 
 
-Answer
+### Answer
 
 
 Full loads become expensive and inefficient as data volume increases.
@@ -49,9 +49,9 @@ Better scalability
 <h3 align="center">🏗️ 3. What CDC Strategy Did You Use? </h3>
 
 
-Q. Which CDC mechanism did you implement?
+## Q. Which CDC mechanism did you implement?
 
-Answer
+### Answer
 
 I used watermark-based CDC.
 
@@ -68,10 +68,10 @@ This provides incremental processing without full table scans.
 <h3 align="center">🏗️ 4. What Are Snowflake Streams? </h3>
 
 
-Q. Explain Snowflake Streams.
+## Q. Explain Snowflake Streams.
 
 
-Answer
+### Answer
 
 
 Streams are Snowflake objects that track data changes occurring in a table.
@@ -88,9 +88,9 @@ Streams allow downstream processes to consume only changed records.
 <h3 align="center">🏗️ 5. What Are Snowflake Tasks? </h3>
 
 
-Q. Explain Snowflake Tasks.
+## Q. Explain Snowflake Tasks.
 
-Answer
+### Answer
 
 Tasks are Snowflake's scheduling mechanism.
 
