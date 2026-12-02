@@ -4,6 +4,8 @@
 <img src="https://github.com/vivekvkt/Azure-DataEngineering-Projects-2026/blob/main/Insurance_Enterprise_Data_Platform_v2/architecture/Insurance_Enterprise_Data_Platform_Architecture.png" alt="Insurance Enterprise Data Platform Architecture" width="900">
 </p>
 
+```text
+
 <h3 align="center">🏗️ 1. Explain Your Project (Most Important) </h3>
 
 
@@ -97,10 +99,8 @@ They automate SQL execution on a schedule.
 In my project, Tasks read from Streams and populate Silver tables using MERGE statements every 5 minutes.
 
 
-<h3 align="center">🏗️ 6. Difference Between Stream and Task </h3>
 
-
-## Q. Difference between Stream and Task?
+## Q.6 Difference between Stream and Task?
 
 ### Answer
 
@@ -114,7 +114,6 @@ In my project, Tasks read from Streams and populate Silver tables using MERGE st
 ### Simple Explanation
 
 
-```text
 Stream = What changed?
 
 Task = What should be done with the change?
@@ -125,24 +124,25 @@ Stream = What changed?
  
 
 Task = What should I do with the change?
-7. Duplicate Row Problem
-Q. What issue did you face?
-Answer
+
+## 7. Duplicate Row Problem
+### Q.7  What issue did you face?
+
+## Answer
 
 I faced:
-
 
 Duplicate row detected during DML action
 
 while performing MERGE operations.
 
-Q. Why did it happen?
-Answer
+### Q.  Why did it happen?
+
+### Answer
 
 Multiple records for the same business key existed inside the Stream.
 
-Example:
-
+### Example:
 
 CUSTOMER_ID=1
 CUSTOMER_ID=1
@@ -150,8 +150,9 @@ CUSTOMER_ID=1
 
 MERGE requires one source record per target key.
 
-Q. How did you solve it?
-Answer
+## Q. How did you solve it?
+
+###Answer
 
 I added ROW_NUMBER deduplication:
 
@@ -169,32 +170,38 @@ WHERE RN = 1
 
 which keeps only the latest version.
 
-8. Bronze vs Silver vs Gold
-Q. Explain Medallion Architecture.
-Answer
-Bronze
+## 8. Bronze vs Silver vs Gold
+### Q.8 Explain Medallion Architecture.
+### Answer
+
+### Bronze
 
 Raw data
 No transformation
-Silver
+
+### Silver
 
 Cleaned
 Standardized
 Deduplicated
 Business-ready
-Gold
+
+### Gold
 
 Aggregated
 Analytics Layer
 Reporting
 KPIs
-9. What Is SCD Type 2?
-Q. Explain SCD Type 2.
-Answer
+
+## 9. What Is SCD Type 2?
+
+### Q.9 Explain SCD Type 2.
+
+### Answer
 
 SCD Type 2 preserves historical versions of records.
 
-Example:
+### Example:
 
 Customer moves:
 
@@ -203,18 +210,15 @@ New York
 
 to
 
-
 Mumbai
 
 Instead of overwriting, a new version is inserted.
 
-10. How Did You Implement SCD Type 2?
-Answer
+## 10. How Did You Implement SCD Type 2?
+### Answer:
 
 I used dbt Snapshots.
-
 Snapshots create history tables with:
-
 
 DBT_VALID_FROM
 DBT_VALID_TO
@@ -222,44 +226,45 @@ DBT_SCD_ID
 
 allowing complete historical tracking.
 
-11. Show SCD Example
-Answer
+## 11. Show SCD Example
+### Answer:
 
-Customer_ID City Valid_From Valid_To
+|Customer_ID        |City       |Valid_From   |Valid_To
  
-1 Chicago 2026-12-01 2026-12-02
+1                   Chicago      2026-12-01     2026-12-02
  
-1 Mumbai 2026-12-02 2026-12-03
+1                   Mumbai       2026-12-02     2026-12-03
  
-1 Bangalore 2026-12-03 NULL
+1                   Bangalore    2026-12-03     NULL
 
 Current record:
 
 
 DBT_VALID_TO IS NULL
-12. What dbt Tests Did You Create?
-Answer
+
+## 12. What dbt Tests Did You Create?
+### Answer:
 
 I implemented:
-
 
 Unique Tests
  
 Not Null Tests
 
-Example:
+### Example:
 
 YAML
 customer_id:
 - unique
 - not_null
-13. How Many Tests Passed?
-Answer
+## 13. How Many Tests Passed?
+### Answer:
 
 I implemented 20 data quality tests and all tests passed successfully.
 
-14. What Gold Models Did You Build?
-Answer
+## 14. What Gold Models Did You Build?
+
+### Answer
 Agent Performance
 
 Total Claims
@@ -277,18 +282,24 @@ Revenue KPIs
 
 Premium Revenue
 Coverage Revenue
-15. Why Snowflake?
-Answer
+
+## 15. Why Snowflake?
+### Answer:
 
 Snowflake provides:
 
-Separation of compute and storage
-Auto-scaling
-Streams and Tasks
-Semi-structured data support
-High concurrency
-16. What Is the End-to-End Flow?
-Answer
+- Separation of compute and storage
+
+- Auto-scaling
+
+- Streams and Tasks
+
+- Semi-structured data support
+
+- High concurrency
+
+## 16. What Is the End-to-End Flow?
+### Answer:
 
 PostgreSQL
 ↓
@@ -307,9 +318,12 @@ Snapshots
 Gold
 ↓
 Power BI
-Final Client Round Question
-Q. What are you most proud of in this project?
-Answer
+
+# Final Round Question
+
+## Q. What are you most proud of in this project?
+
+## Answer:
 
 The most challenging part was implementing CDC using Snowflake Streams and Tasks and handling duplicate records during MERGE operations.
 
@@ -318,11 +332,11 @@ I resolved the issue using ROW_NUMBER-based deduplication and successfully imple
 This helped me understand enterprise-grade data engineering patterns used in real production environments.
 
 
-<h3 align="center">🏗️ Project Introduction </h3>
+# Project Introduction 
 
 
-Q1. Tell me about your latest project.
-Answer
+## Q1. Tell me about your latest project.
+## Answer :
 
 I developed an end-to-end Insurance Enterprise Data Platform using PostgreSQL, Apache Airflow, Snowflake, dbt, Docker, and Power BI.
 
@@ -332,9 +346,9 @@ The data lands in the Bronze layer, Snowflake Streams capture the changes, and S
 
 I implemented deduplication using ROW_NUMBER(), historical tracking using dbt Snapshots (SCD Type 2), data quality checks using dbt tests, and business-ready Gold models for analytics and reporting.
 
-2. End-to-End Architecture
-Q2. Explain your architecture.
-Answer
+## 2. End-to-End Architecture
+## Q2. Explain your architecture.
+## Answer: 
 
 The architecture flow is:
 
@@ -359,9 +373,9 @@ Power BI
 
 Every layer has a specific responsibility.
 
-3. Why PostgreSQL?
-Q3. Why did you choose PostgreSQL?
-Answer
+## 3. Why PostgreSQL?
+## Q3. Why did you choose PostgreSQL?
+### Answer :
 
 PostgreSQL acted as the operational source system.
 
@@ -375,9 +389,9 @@ Claims
 
 I simulated a real production OLTP database.
 
-4. Why Airflow?
-Q4. Why use Airflow?
-Answer
+## 4. Why Airflow?
+## Q4. Why use Airflow?
+## Answer :
 
 Airflow is responsible for orchestration.
 
@@ -390,9 +404,9 @@ Monitoring
 
 In my project Airflow executes the CDC pipeline and loads only incremental changes into Snowflake.
 
-5. What CDC Strategy Did You Use?
-Q5. How did you implement CDC?
-Answer
+## 5. What CDC Strategy Did You Use?
+## Q5. How did you implement CDC?
+## Answer :
 
 I implemented watermark-based CDC.
 
@@ -413,9 +427,10 @@ Benefits:
 Faster execution
 Lower cost
 Scalable design
-6. Why Not Full Load?
-Q6. Why not reload tables every day?
-Answer
+
+## 6. Why Not Full Load?
+### Q6. Why not reload tables every day?
+### Answer
 
 Full loads become expensive and inefficient for large datasets.
 
@@ -423,19 +438,18 @@ CDC processes only changed records.
 
 Benefits:
 
-
 Less compute
 Less storage movement
 Lower cost
 Faster processing
-7. What is the Bronze Layer?
-Q7. Explain the Bronze layer.
-Answer
+
+## 7. What is the Bronze Layer?
+### Q7. Explain the Bronze layer.
+### Answer:
 
 Bronze stores raw source data.
 
 Tables:
-
 
 CUSTOMERS
 AGENTS
@@ -446,9 +460,9 @@ No business logic is applied.
 
 The main objective is preserving source data exactly as received.
 
-8. What are Snowflake Streams?
-Q8. What are Streams?
-Answer
+## 8. What are Snowflake Streams?
+### Q8. What are Streams?
+### Answer
 
 Streams are change-tracking objects.
 
@@ -471,16 +485,17 @@ CLAIM_STREAM
 
 capture changes from Bronze tables.
 
-9. What are Snowflake Tasks?
-Q9. What are Tasks?
-Answer
+## 9. What are Snowflake Tasks?
+
+### Q9. What are Tasks?
+
+### Answer
 
 Tasks are Snowflake schedulers.
 
 They automatically execute SQL statements.
 
 Examples:
-
 
 LOAD_CUSTOMERS_TASK
 LOAD_AGENTS_TASK
@@ -489,41 +504,40 @@ LOAD_CLAIMS_TASK
 
 Each task reads from a Stream and merges data into Silver tables.
 
-10. Difference Between Stream and Task
-Q10. Stream vs Task?
-Answer
+## 10. Difference Between Stream and Task
+### Q10. Stream vs Task?
+### Answer
 
 Stream:
-
 
 Captures changes
 
 Task:
 
-
 Processes changes
 
-Simple explanation:
-
+### Simple explanation:
 
 Stream = What changed?
  
 Task = What should be done with the change?
-11. Major Challenge
-Q11. What challenge did you face?
-Answer
+
+## 11. Major Challenge
+
+### Q11. What challenge did you face?
+
+### Answer
 
 I encountered:
 
 
-Duplicate row detected during DML action
+- Duplicate row detected during DML action
 
-while using Snowflake MERGE.
+- while using Snowflake MERGE.
 
-Multiple rows with the same business key existed in Streams.
+- Multiple rows with the same business key existed in Streams.
 
-Example:
-
+### Example:
 
 CUSTOMER_ID = 1
  
@@ -531,10 +545,10 @@ CUSTOMER_ID = 1
  
 CUSTOMER_ID = 1
 
-MERGE requires one source row per key.
+- MERGE requires one source row per key.
 
-12. How Did You Solve It?
-Answer
+## 12. How Did You Solve It?
+### Answer
 
 I implemented deduplication.
 
@@ -551,17 +565,19 @@ SQL
 WHERE RN = 1
  
 
-Only the latest record is used.
+- Only the latest record is used.
 
-This completely eliminated duplicate MERGE failures.
+- This completely eliminated duplicate MERGE failures.
 
-13. Why ROW_NUMBER?
-Q13. Why ROW_NUMBER?
-Answer
+## 13. Why ROW_NUMBER?
 
-ROW_NUMBER helps identify duplicate records.
+### Q13. Why ROW_NUMBER?
 
-Example:
+### Answer
+
+- ROW_NUMBER helps identify duplicate records.
+
+### Example:
 
 SQL
 ROW_NUMBER()
@@ -583,14 +599,15 @@ RN > 1
 
 are ignored.
 
-14. What is Silver Layer?
-Q14. Explain Silver Layer.
-Answer
+## 14. What is Silver Layer?
+
+### Q14. Explain Silver Layer.
+
+### Answer
 
 Silver stores cleaned and standardized business data.
 
 Tables:
-
 
 DIM_CUSTOMERS
  
@@ -602,21 +619,20 @@ FCT_CLAIMS
 
 Characteristics:
 
-
 Deduplicated
  
 Business Friendly
  
 Analytics Ready
-15. What is SCD Type 2?
-Q15. Explain SCD Type 2.
-Answer
 
-SCD Type 2 preserves historical changes.
+## 15. What is SCD Type 2?
+### Q15. Explain SCD Type 2.
+### Answer
 
-Instead of overwriting old values, a new version is created.
+- SCD Type 2 preserves historical changes.
+-Instead of overwriting old values, a new version is created.
 
-Example:
+### Example:
 
 
 Customer 1
@@ -629,16 +645,17 @@ Mumbai
  
 Bangalore
 
-All versions remain available.
+- All versions remain available.
 
-16. How Did You Implement SCD Type 2?
-Answer
+## 16. How Did You Implement SCD Type 2?
+
+### Answer
 
 Using dbt Snapshots.
 
 Snapshots automatically create history tables.
 
-Example:
+### Example:
 
 
 customer_snapshot
@@ -648,12 +665,12 @@ agent_snapshot
 policy_snapshot
  
 claim_snapshot
-17. Snapshot Metadata
-Q17. Which snapshot columns are important?
-Answer
+
+## 17. Snapshot Metadata
+### Q17. Which snapshot columns are important?
+### Answer
 
 dbt automatically creates:
-
 
 DBT_VALID_FROM
  
@@ -663,10 +680,10 @@ DBT_SCD_ID
 
 Current record:
 
-
 DBT_VALID_TO IS NULL
-18. Show Real Snapshot Example
-Answer
+
+## 18. Show Real Snapshot Example
+### Answer
 
 My snapshot history looked like:
 
@@ -683,8 +700,8 @@ Each version had a different validity period.
 
 This confirmed SCD Type 2 behavior.
 
-19. What Gold Models Did You Create?
-Answer
+## 19. What Gold Models Did You Create?
+### Answer
 
 I created:
 
@@ -703,9 +720,10 @@ Revenue KPIs
 
 Premium Revenue
 Coverage Revenue
-20. dbt Tests
-Q20. Which dbt tests did you implement?
-Answer
+
+## 20. dbt Tests
+### Q20. Which dbt tests did you implement?
+### Answer
 
 Implemented:
 
@@ -716,14 +734,15 @@ not_null
 
 tests.
 
-Example:
+### Example:
 
 YAML
 customer_id:
 - unique
 - not_null
-21. How Many Tests Passed?
-Answer
+
+##21. How Many Tests Passed?
+## Answer
 
 Final execution:
 
@@ -734,11 +753,12 @@ WARN = 0
  
 ERROR = 0
  
-22. Why Data Quality Tests?
-Answer
+
+## 22. Why Data Quality Tests?
+
+### Answer
 
 To ensure:
-
 
 No Duplicate Keys
  
@@ -748,11 +768,10 @@ Reliable Reporting
 
 before data reaches Power BI.
 
-23. Why Snowflake?
-Answer
+## 23. Why Snowflake?
+### Answer
 
 I chose Snowflake because it provides:
-
 
 Separation of Compute and Storage
  
@@ -765,10 +784,12 @@ Tasks
 High Concurrency
  
 Cloud Native Architecture
-24. Why dbt?
-Answer
 
-dbt provides:
+## 24. Why dbt?
+
+### Answer
+
+### dbt provides:
 
 
 Version Control
@@ -783,25 +804,26 @@ Snapshots
 
 and follows software engineering practices for analytics.
 
-25. Why Power BI?
-Answer
+## 25. Why Power BI?
+### Answer
 
 Power BI was used to build business dashboards from Gold models.
 
 Benefits:
-
 
 Interactive Reporting
  
 Real-Time Insights
  
 Executive Dashboards
-26. Performance Question
-Q26. How would this scale for millions of records?
-Answer
+
+##26. Performance Question
+
+### Q26. How would this scale for millions of records?
+
+### Answer
 
 I would:
-
 
 Use CDC instead of Full Loads
  
@@ -816,9 +838,11 @@ Automated Monitoring
 
 The architecture is already based on incremental processing.
 
-27. Security Question
-Q27. Did you implement security?
-Answer
+## 27. Security Question
+
+### Q27. Did you implement security?
+
+### Answer
 
 Yes.
 
@@ -833,12 +857,13 @@ Schema-Level Permissions
 
 inside Snowflake.
 
-28. Monitoring Question
-Q28. How do you monitor failures?
-Answer
+## 28. Monitoring Question
+
+### Q28. How do you monitor failures?
+
+### Answer
 
 Using:
-
 
 Airflow DAG Monitoring
  
@@ -847,8 +872,10 @@ Task History
 Snowflake Query History
  
 dbt Test Results
-29. If Starting Again What Would You Improve?
-Answer
+
+## 29. If Starting Again What Would You Improve?
+
+### Answer
 
 I'd add:
 
@@ -862,9 +889,12 @@ Great Expectations
 Enterprise Monitoring
  
 Metadata Management
-30. Final Client Question
-Q30. What are you most proud of?
-Answer
+
+##30. Final Client Question
+
+### Q30. What are you most proud of?
+
+### Answer
 
 The most challenging and valuable part was implementing CDC using Snowflake Streams and Tasks.
 
