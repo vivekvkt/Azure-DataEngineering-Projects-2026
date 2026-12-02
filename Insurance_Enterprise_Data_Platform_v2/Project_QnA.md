@@ -4,8 +4,11 @@
 <img src="https://github.com/vivekvkt/Azure-DataEngineering-Projects-2026/blob/main/Insurance_Enterprise_Data_Platform_v2/architecture/Insurance_Enterprise_Data_Platform_Architecture.png" alt="Insurance Enterprise Data Platform Architecture" width="900">
 </p>
 
-1. Explain Your Project (Most Important)
+<h3 align="center">🏗️ 1. Explain Your Project (Most Important) </h3>
+
+
 Q. Explain your Insurance Enterprise Data Platform.
+
 Answer
 
 I built an end-to-end Insurance Enterprise Data Platform using PostgreSQL, Apache Airflow, Snowflake, dbt, and Power BI.
@@ -20,9 +23,15 @@ dbt Snapshots are used for SCD Type 2 history tracking and Gold models generate 
 
 Finally, Power BI consumes the Gold layer for reporting and dashboards.
 
-2. Why CDC?
+
+<h3 align="center">🏗️ 2. Why CDC? </h3>
+
+
 Q. Why didn't you do full load every day?
+
+
 Answer
+
 
 Full loads become expensive and inefficient as data volume increases.
 
@@ -34,8 +43,12 @@ Less compute cost
 Faster execution
 Reduced network transfer
 Better scalability
-3. What CDC Strategy Did You Use?
+
+<h3 align="center">🏗️ 3. What CDC Strategy Did You Use? </h3>
+
+
 Q. Which CDC mechanism did you implement?
+
 Answer
 
 I used watermark-based CDC.
@@ -45,13 +58,19 @@ The source tables contain an updated_at column.
 Airflow stores the last processed watermark and extracts only rows with:
 
 SQL
+
 updated_at > last_watermark
 
 This provides incremental processing without full table scans.
 
-4. What Are Snowflake Streams?
+<h3 align="center">🏗️ 4. What Are Snowflake Streams? </h3>
+
+
 Q. Explain Snowflake Streams.
+
+
 Answer
+
 
 Streams are Snowflake objects that track data changes occurring in a table.
 
