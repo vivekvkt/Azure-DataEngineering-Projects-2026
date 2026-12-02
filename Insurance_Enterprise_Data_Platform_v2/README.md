@@ -18,6 +18,26 @@ The platform captures incremental changes from PostgreSQL, processes them throug
 <img src="https://github.com/vivekvkt/Azure-DataEngineering-Projects-2026/blob/main/Insurance_Enterprise_Data_Platform_v2/architecture/Insurance_Enterprise_Data_Platform_Architecture.png" alt="Insurance Enterprise Data Platform Architecture" width="900">
 </p>
 
+# 📚 Additional Documentation
+
+## 🎯 Project Interview Q&A
+
+This document contains project-specific interview questions and detailed answers covering:
+
+- CDC Architecture
+- Watermark Framework
+- Snowflake Streams
+- Snowflake Tasks
+- Deduplication Strategy
+- MERGE Operations
+- SCD Type 2 Snapshots
+- dbt Data Quality Testing
+- Gold Layer Models
+- Power BI Integration
+
+📄 **Reference Document:** [Project_QnA.md](./Project_QnA.md)
+
+
 The solution follows the Medallion Architecture:
 
 ```text
