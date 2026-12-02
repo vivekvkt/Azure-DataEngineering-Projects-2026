@@ -281,7 +281,9 @@ I resolved the issue using ROW_NUMBER-based deduplication and successfully imple
 This helped me understand enterprise-grade data engineering patterns used in real production environments.
 
 
-1. Project Introduction
+<h3 align="center">🏗️ Project Introduction </h3>
+
+
 Q1. Tell me about your latest project.
 Answer
 
