@@ -15,10 +15,7 @@ The platform captures incremental changes from PostgreSQL, processes them throug
 <h2 align="center">🏗️ Architecture</h2>
 
 <p align="center">
-  <img
-    src="https://raw.githubusercontent.com/vivekvkt/Azure-DataEngineering-Projects-2026/main/Insurance_Enterprise_Data_Platform_v2/architecture/architecture/Insurance_Enterprise_Data_Platform_Architecture.png"
-    alt="Insurance Enterprise Data Platform Architecture"
-    width="900">
+<img src="https://github.com/vivekvkt/Azure-DataEngineering-Projects-2026/blob/main/Insurance_Enterprise_Data_Platform_v2/architecture/Insurance_Enterprise_Data_Platform_Architecture.png" alt="Insurance Enterprise Data Platform Architecture" width="900">
 </p>
 
 The solution follows the Medallion Architecture:
