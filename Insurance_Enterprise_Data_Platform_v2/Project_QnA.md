@@ -229,14 +229,15 @@ allowing complete historical tracking.
 ## 11. Show SCD Example
 ### Answer:
 
----------------------------------------------------------------
-| Customer_ID        | City        | Valid_From   | Valid_To    |
-|   1                | Chicago     | 2026-12-01   | 2026-12-02  |
-|                    |             |              |             |
-|   1                | Mumbai      | 2026-12-02   | 2026-12-03  |
-|                    |             |              |             |
-|   1                | Bangalore   | 2026-12-03   | NULL        |
----------------------------------------------------------------
+### Answer
+
+```text
+CUSTOMER_ID | CITY      | VALID_FROM | VALID_TO
+-------------------------------------------------
+1           | Chicago   | 2026-12-01 | 2026-12-02
+1           | Mumbai    | 2026-12-02 | 2026-12-03
+1           | Bangalore | 2026-12-03 | NULL
+```
 Current record:
 
 
