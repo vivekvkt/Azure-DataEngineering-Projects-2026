@@ -1254,19 +1254,27 @@ This is particularly important for SCD Type 2 (Slowly Changing Dimension Type 2)
 
 Suppose an employee changes departments.
 
-Initial source data:
-emp_id	name	department
-101	Vivek	IT
 
-After some time:
-emp_id	name	department
-101	Vivek	HR
+### Initial Source Data
+
+| emp_id | name  | department |
+|---------|--------|------------|
+| 101 | Vivek | IT |
+
+### After Some Time
+
+| emp_id | name  | department |
+|---------|--------|------------|
+| 101 | Vivek | HR |
+
+
 
 If we only use a normal transformation, we may see the latest department, HR.
 
 But with dbt snapshots, we can retain the old IT record and the new HR record.
 
 Example:
+
 {% snapshot employee_snapshot %}
 
 {{
