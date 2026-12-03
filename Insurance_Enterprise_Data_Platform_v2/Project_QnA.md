@@ -229,8 +229,6 @@ allowing complete historical tracking.
 ## 11. Show SCD Example
 ### Answer:
 
-### Answer
-
 ```text
 CUSTOMER_ID | CITY      | VALID_FROM | VALID_TO
 -------------------------------------------------
