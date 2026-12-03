@@ -824,18 +824,23 @@ Executive Dashboards
 
 I would:
 
-Use CDC instead of Full Loads
- 
-Partition Workloads
- 
-Incremental Models
- 
-Warehouse Scaling
- 
-Automated Monitoring
- 
+- Use CDC instead of Full Loads
 
-The architecture is already based on incremental processing.
+
+- Partition Workloads
+
+
+- Incremental Models
+
+
+- Warehouse Scaling
+
+
+- Automated Monitoring
+
+
+- The architecture is already based on incremental processing.
+
 
 ## 27. Security Question
 
@@ -849,12 +854,15 @@ I implemented:
 
 
 RBAC
- 
-Role-Based Access Control
- 
-Schema-Level Permissions
 
-inside Snowflake.
+- Role-Based Access Control
+
+
+- Schema-Level Permissions
+
+
+- inside Snowflake.
+
 
 ## 28. Monitoring Question
 
@@ -864,13 +872,13 @@ inside Snowflake.
 
 Using:
 
-Airflow DAG Monitoring
- 
-Task History
- 
-Snowflake Query History
- 
-dbt Test Results
+- Airflow DAG Monitoring
+
+- Task History
+
+- Snowflake Query History
+
+- dbt Test Results
 
 
 ## 29. If Starting Again What Would You Improve?
@@ -880,17 +888,22 @@ dbt Test Results
 I'd add:
 
 
-GitHub Actions CI/CD
- 
-Data Freshness Tests
- 
-Great Expectations
- 
-Enterprise Monitoring
- 
-Metadata Management
+- GitHub Actions CI/CD
 
-##30. Final Client Question
+
+- Data Freshness Tests
+
+
+- Great Expectations
+
+
+- Enterprise Monitoring
+
+
+- Metadata Management
+
+
+## 30. Final Client Question
 
 ### Q30. What are you most proud of?
 
@@ -911,25 +924,33 @@ If a client says:
 Use this:
 
 
-PostgreSQL stores insurance data.
- 
-Airflow runs a CDC DAG that extracts only changed records using a watermark strategy.
- 
-The data lands in Snowflake Bronze.
- 
-Snowflake Streams capture changes and Tasks process them automatically.
- 
-Silver layer stores cleaned and deduplicated dimensions and facts.
- 
-dbt Snapshots implement SCD Type 2 historical tracking.
- 
-Gold models generate business KPIs.
- 
-dbt tests ensure data quality.
- 
-Power BI consumes Gold models for reporting.
- 
-I also solved duplicate MERGE issues using ROW_NUMBER-based deduplication
+- PostgreSQL stores insurance data.
+
+- Airflow runs a CDC DAG that extracts only changed records using a watermark strategy.
+
+
+- The data lands in Snowflake Bronze.
+
+
+- Snowflake Streams capture changes and Tasks process them automatically.
+
+
+- Silver layer stores cleaned and deduplicated dimensions and facts.
+
+
+- dbt Snapshots implement SCD Type 2 historical tracking.
+
+
+- Gold models generate business KPIs.
+
+
+- dbt tests ensure data quality.
+
+
+- Power BI consumes Gold models for reporting.
+
+
+- I also solved duplicate MERGE issues using ROW_NUMBER-based deduplication
 
 
 ## 1. dbt Snapshot
@@ -940,11 +961,16 @@ A dbt snapshot captures changes in source data over time. It helps implement Slo
 For example, suppose an employee's department changes.
 
 Initial source data:
+
 emp_id	    name	 department
+---------------------------------
 101 	    Vivek	    IT
 
+
 After some time:
+
 emp_id	    name	department
+-------------------------------
 101	        Vivek	HR
 
 A snapshot preserves both versions and their validity periods.
@@ -983,7 +1009,8 @@ FROM {{ source('raw', 'employee') }}
 ## 2. dbt run
 
 Purpose: Executes models and creates or updates tables/views in the target database.
-dbt run
+
+- dbt run
 
 
 ### Run a particular model:
@@ -1001,7 +1028,7 @@ FROM {{ source('raw', 'employee') }}
 ### 3. dbt debug
 Purpose: Checks whether dbt is configured correctly and can connect to the database. 
 
-dbt debug
+- dbt debug
 
 
 It checks:
@@ -1018,6 +1045,7 @@ version: 2
 
 models:
   - name: employee_model
+
     columns:
       - name: emp_id
         data_tests:
@@ -1040,7 +1068,8 @@ Common tests:
 - relationships
 5. dbt build
 Purpose: Builds and validates your dbt project in dependency order.
-dbt build
+
+- dbt build
 
 
 It can execute:
@@ -1100,23 +1129,39 @@ Example:
 
 Suppose your project connects to Snowflake.
 
-Your profiles.yml contains:
+Your `profiles.yml` contains:
+
+```yaml
 insurance_dbt:
+
   target: dev
+
   outputs:
+
     dev:
+
       type: snowflake
+
       account: your_account
+
       user: your_username
+
       password: "{{ env_var('DBT_PASSWORD') }}"
+
       role: ACCOUNTADMIN
+
       database: INSURANCE_DWH
+
       warehouse: INSURANCE_WH
+
       schema: SILVER
+
       threads: 4
+```
 
 
 Run:
+
 dbt debug
 
 
@@ -1125,10 +1170,13 @@ If the credentials and connection are correct, dbt reports successful connection
 Interview answer:
 
 "dbt debug is used to validate the dbt project configuration, profile settings and database connectivity before executing transformations."
-2. dbt deps
-Purpose: Installs external packages and dependencies required by your dbt project.
+
+### 2. dbt deps
+
+- Purpose: Installs external packages and dependencies required by your dbt project.
 
 Command:
+
 dbt deps
 
 
@@ -1147,6 +1195,7 @@ packages:
 
 
 Run:
+
 dbt deps
 
 
@@ -1155,19 +1204,22 @@ dbt downloads the required packages into the dbt_packages directory.
 Interview answer:
 
 "dbt deps installs external packages defined in packages.yml. These packages provide reusable macros and utilities for dbt transformations."
-3. dbt seed
-Purpose: Loads CSV files from the seeds directory into database tables.
 
-Suppose you have a CSV file:
+### 3. dbt seed
 
-seeds/country_codes.csv
-country_code,country_name
-IN,India
-US,United States
-UK,United Kingdom
+- Purpose: Loads CSV files from the seeds directory into database tables.
+
+- Suppose you have a CSV file:
+
+- seeds/country_codes.csv
+- country_code,country_name
+  IN,India
+  US,United States
+  UK,United Kingdom
 
 
 Run:
+
 dbt seed
 
 
@@ -1192,8 +1244,11 @@ When do we use it?
 Interview answer:
 
 "dbt seed loads CSV files into the target database as tables. We use it for small, relatively static reference datasets."
-4. dbt snapshot
+
+### 4. dbt snapshot
+
 Purpose: Maintains historical records when source data changes.
+
 
 This is particularly important for SCD Type 2 (Slowly Changing Dimension Type 2).
 
@@ -1237,43 +1292,44 @@ dbt snapshot
 
 
 dbt maintains metadata columns:
+
 Column	Purpose
-dbt_valid_from	When this version became valid
-dbt_valid_to	When this version stopped being valid
-dbt_scd_id	Unique version identifier
-dbt_updated_at	Timestamp associated with the update
+
+-  dbt_valid_from	----    When this version became valid
+-  dbt_valid_to	    ----    When this version stopped being valid
+-  dbt_scd_id	    ----    Unique version identifier
+-  dbt_updated_at	----    Timestamp associated with the update
 
 Interview answer:
 
 "dbt snapshots capture historical changes in source records. We use them to implement SCD Type 2 and maintain historical versions of records."
-5. dbt run
+
+### 5. dbt run
+
 Purpose: Executes dbt models and creates or updates tables and views in the target database.
 
 Command:
+
 dbt run
 
 
 Suppose your dbt project has the following models:
+
+```text
 models/
-    staging/
-        stg_customers.sql
-        stg_policies.sql
-    marts/
-        gold_customer_summary.sql
-        gold_policy_summary.sql
-
-
-Example model: stg_customers.sql
-SELECT
-    customer_id,
-    TRIM(customer_name) AS customer_name,
-    email,
-    created_at
-FROM {{ source('bronze', 'customers') }}
-WHERE customer_id IS NOT NULL
+│
+├── staging/
+│   ├── stg_customers.sql
+│   └── stg_policies.sql
+│
+└── marts/
+    ├── gold_customer_summary.sql
+    └── gold_policy_summary.sql
+```
 
 
 Run:
+
 dbt run
 
 
@@ -1293,13 +1349,16 @@ dbt run --select stg_customers+
 Interview answer:
 
 "dbt run executes SQL models defined in the dbt project and materializes the transformed data as tables, views or incremental tables in the target database."
-6. dbt test
-Purpose: Checks data quality and validates whether transformed data meets defined rules.
+
+### 6. dbt test
+-- Purpose: Checks data quality and validates whether transformed data meets defined rules.
 
 Suppose your customer table should have:
+
 - Unique customer IDs.
 - No NULL customer IDs.
 - Valid customer statuses.
+
 Example schema.yml:
 version: 2
 
@@ -1319,6 +1378,7 @@ models:
 
 
 Run:
+
 dbt test
 
 
