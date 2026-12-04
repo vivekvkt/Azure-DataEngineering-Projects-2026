@@ -2901,7 +2901,7 @@ WHERE filters individual records before grouping, whereas HAVING filters aggrega
 | Defined using WITH clause | Written inside SELECT, FROM, or WHERE clause |
 | Preferred in ETL/Data Engineering projects | Often used for simple filtering |
 
-### CTE Example
+### CTE Example 1
 
 ```sql
 WITH HIGH_SALARY_EMPLOYEES AS
@@ -2913,8 +2913,9 @@ WITH HIGH_SALARY_EMPLOYEES AS
 SELECT *
 FROM HIGH_SALARY_EMPLOYEES;
 
+```
 
-### CTE Example
+### CTE Example 2
 
 ```sql
 WITH HIGH_SALARY AS
