@@ -2606,42 +2606,53 @@ Interview Answer
 
 I used Streams because they automatically track INSERT, UPDATE, and DELETE operations. Instead of scanning the entire Bronze table repeatedly, downstream processes consume only changed records, making the CDC pipeline more efficient and cost-effective.
 
-Q. Why Tasks Instead of Airflow for the Silver Layer?
+### Q. Why Tasks Instead of Airflow for the Silver Layer?
 
 Answer
 
-Apache Airflow and Snowflake Tasks serve different purposes.
+- Apache Airflow and Snowflake Tasks serve different purposes.
 
-Airflow	Snowflake Tasks
-Workflow Orchestration	Data Processing Automation
-Manages External Systems	Runs Inside Snowflake
-Handles Scheduling Across Platforms	Executes SQL Near Data
-Ideal for Ingestion	Ideal for Transformations
-Interview Answer
+- Airflow	Snowflake Tasks
 
-Airflow orchestrates the overall pipeline, while Snowflake Tasks process data inside Snowflake. This reduces data movement, lowers latency, and leverages Snowflake compute resources efficiently.
+- Workflow Orchestration	Data Processing Automation
 
-Q. What Happens If a Task Fails?
+- Manages External Systems	Runs Inside Snowflake
+
+- Handles Scheduling Across Platforms	Executes SQL Near Data
+
+- Ideal for Ingestion	Ideal for Transformations
+
+-  Airflow orchestrates the overall pipeline, while Snowflake Tasks process data inside Snowflake. 
+-  This reduces data movement, lowers latency, and leverages Snowflake compute resources efficiently.
+
+### Q. What Happens If a Task Fails?
+
 Answer
 
-A failed task stops processing until the issue is resolved.
+- A failed task stops processing until the issue is resolved.
 
-Monitoring Options
-Task History
-Query History
-Information Schema Views
-Account Usage Views
-Recovery Approach
+- Monitoring Options
+
+- Task History
+
+- Query History
+
+- Information Schema Views
+
+- Account Usage Views
+
+- Recovery Approach
 
 1. Review Task History
 2. Check Error Message
 3. Fix SQL Logic
 4. Resume or Re-run Task
-Interview Answer
+
 
 If a Task fails, I investigate the failure using Task History and Query History. After identifying the root cause, I fix the issue and rerun the task. Snowflake provides detailed execution logs which make troubleshooting straightforward.
 
-Q. Why MERGE Instead of INSERT?
+### Q. Why MERGE Instead of INSERT?
+
 Answer
 
 MERGE supports multiple operations in a single statement.
@@ -2653,15 +2664,15 @@ DELETE (optional)
 
 Example
 
-SQL
+```sql
 
 MERGE INTO TARGET T
 USING SOURCE S
 ON T.CUSTOMER_ID = S.CUSTOMER_ID
- 
+
 WHEN MATCHED THEN
 UPDATE SET T.NAME = S.NAME
- 
+
 WHEN NOT MATCHED THEN
 INSERT
 (
@@ -2673,47 +2684,64 @@ VALUES
 S.CUSTOMER_ID,
 S.NAME
 );
-Interview Answer
+
+```
+### Answer
 
 MERGE is ideal for CDC pipelines because it can insert new records and update existing records in a single operation, eliminating the need for separate INSERT and UPDATE statements.
 
-Q. Difference Between Fact and Dimension Tables?
+### Q. Difference Between Fact and Dimension Tables?
+
+### Answer
+
+- Dimension Table	Fact Table
+
+- Stores descriptive information	Stores measurable events
+
+- Contains attributes	Contains metrics
+
+- Usually smaller	Usually larger
+
+- Used for filtering	Used for aggregation
+
+- Example: Customers	Example: Claims
+
+- Example: Agents	Example: Transactions
+
+- Project Example
+
+- Dimension Tables	Fact Tables
+
+- DIM_CUSTOMERS	FCT_CLAIMS
+
+- DIM_AGENTS	
+
+- DIM_POLICIES	
 
 Answer
-
-Dimension Table	Fact Table
-Stores descriptive information	Stores measurable events
-Contains attributes	Contains metrics
-Usually smaller	Usually larger
-Used for filtering	Used for aggregation
-Example: Customers	Example: Claims
-Example: Agents	Example: Transactions
-Project Example
-Dimension Tables	Fact Tables
-DIM_CUSTOMERS	FCT_CLAIMS
-DIM_AGENTS	
-DIM_POLICIES	
-Interview Answer
 
 Dimension tables store descriptive business attributes, whereas Fact tables store measurable business transactions and metrics.
 
-Q. Why Did You Choose SCD Type 2 Instead of Type 1?
+### Q. Why Did You Choose SCD Type 2 Instead of Type 1?
 
-Answer
+### Answer
 
 The business requirement was to preserve historical data.
 
-SCD Type 1	SCD Type 2
-Overwrites old values	Preserves old values
-No history maintained	Full history maintained
-Stores current state only	Stores all versions
-Simpler	More suitable for auditing
+-  SCD Type 1	SCD Type 2
+
+-  Overwrites old values	Preserves old values
+
+-  No history maintained	Full history maintained
+
+-  Stores current state only	Stores all versions
+
+-  Simpler	More suitable for auditing
 
 Example
 
-
 Customer City Changes
- 
+
 Chicago
 ↓
 Mumbai
@@ -2724,28 +2752,36 @@ With SCD Type 2:
 
 
 All three versions are preserved.
-Interview Answer
+
+### Answer
 
 I selected SCD Type 2 because business users needed historical tracking. Type 1 would overwrite previous values and lose change history.
 
-Q. Difference Between dbt Snapshot and Incremental Model?
+### Q. Difference Between dbt Snapshot and Incremental Model?
+
+### Answer
+
+-  dbt Snapshot	Incremental Model
+
+-  Preserves history	Does not preserve history
+
+-  Implements SCD Type 2	Optimizes processing
+
+-  Creates multiple versions	Maintains latest version
+
+-  Used for audits	Used for performance
+
+-  Tracks changes over time	Processes only new data
 
 Answer
 
-dbt Snapshot	Incremental Model
-Preserves history	Does not preserve history
-Implements SCD Type 2	Optimizes processing
-Creates multiple versions	Maintains latest version
-Used for audits	Used for performance
-Tracks changes over time	Processes only new data
-Interview Answer
-
 Snapshots are used when history must be preserved. Incremental models are used when only new or changed records need processing for performance optimization.
 
-SQL Scenario Questions
+### SQL Scenario Questions
 
-Q. Find Nth Highest Salary
+### Q. Find Nth Highest Salary
 
+```sql
 
 SELECT *
 FROM
@@ -2758,11 +2794,15 @@ ORDER BY SALARY DESC
 FROM EMPLOYEE
 )
 WHERE DR = N;
-Interview Answer
+```
+
+Answer
 
 DENSE_RANK is preferred because it handles duplicate salaries correctly without skipping ranks.
 
-Q. Running Total
+```sql
+
+### Q. Running Total
 
 SELECT
 EMPLOYEE_ID,
@@ -2773,20 +2813,25 @@ OVER
 ORDER BY EMPLOYEE_ID
 ) AS RUNNING_TOTAL
 FROM EMPLOYEE;
-Interview Answer
-
-Running totals are commonly used in financial reporting, sales trend analysis, and cumulative KPI calculations.
-
-Q. Difference Between WHERE and HAVING?
+```
 
 Answer
 
-WHERE	HAVING
-Filters rows before aggregation	Filters rows after aggregation
-Cannot use aggregate functions	Can use aggregate functions
-Executes first	Executes after GROUP BY
+Running totals are commonly used in financial reporting, sales trend analysis, and cumulative KPI calculations.
+
+### Q. Difference Between WHERE and HAVING?
+
+### Answer
+
+WHERE	                                    HAVING
+------------------------------   -------------------------------
+Filters rows before aggregation	  Filters rows after aggregation
+Cannot use aggregate functions	  Can use aggregate functions
+Executes first	                  Executes after GROUP BY
 
 Example
+
+```sql
 
 SELECT *
 FROM EMPLOYEE
@@ -2798,23 +2843,30 @@ COUNT(*)
 FROM EMPLOYEE
 GROUP BY DEPARTMENT
 HAVING COUNT(*) > 5;
-Interview Answer
+
+```
+
+### Answer
 
 WHERE filters individual records before grouping, whereas HAVING filters aggregated results after GROUP BY execution.
 
-Q. Difference Between CTE and Subquery?
+### Q. Difference Between CTE and Subquery?
 
-Answer
+### Answer
 
-CTE	Subquery
-Improves readability	Can become complex
-Reusable	Typically used once
-Easier debugging	Harder debugging
-Good for multiple transformations	Good for simple logic
+### CTE	Subquery
 
-CTE Example
+-  Improves readability	Can become complex
 
+-  Reusable	Typically used once
 
+-  Easier debugging	Harder debugging
+
+-  Good for multiple transformations	Good for simple logic
+
+### CTE Example
+
+```sql
 WITH HIGH_SALARY AS
 (
 SELECT *
@@ -2824,13 +2876,15 @@ WHERE SALARY > 10000
 SELECT *
 FROM HIGH_SALARY;
  
-Interview Answer
+
+```
+Answer
 
 I prefer CTEs for complex transformations because they improve readability and maintainability.
 
-Q. Delete Duplicate Records Using ROW_NUMBER()
+### Q. Delete Duplicate Records Using ROW_NUMBER()
 
-
+```sql
 WITH CTE AS
 (
 SELECT *,
@@ -2843,21 +2897,22 @@ FROM CUSTOMER
 )
 DELETE FROM CTE
 WHERE RN > 1;
-Interview Answer
+```
 
 ROW_NUMBER is the safest approach for duplicate removal because it guarantees exactly one surviving record for each business key.
 
-Most Important SQL Interview Question
 
-Q. Why Did You Use ROW_NUMBER Instead of RANK or DENSE_RANK?
 
-Answer
+### Q. Why Did You Use ROW_NUMBER Instead of RANK or DENSE_RANK?
 
-Function	Returns Unique Record?	Suitable for Deduplication?
-ROW_NUMBER()	✅ Yes	✅ Yes
-RANK()	❌ No	❌ No
-DENSE_RANK()	❌ No	❌ No
+### Answer
 
-Interview Answer
+Function	                Returns Unique Record?	        Suitable for Deduplication?
+--------------            ---------------------------     -----------------------------
+ROW_NUMBER()	              ✅ Yes                        	✅ Yes
+RANK()	                    ❌ No	                        ❌ No
+DENSE_RANK()	              ❌ No	                        ❌ No
+
+### Answer
 
 In my Snowflake CDC implementation, I used ROW_NUMBER because it guarantees exactly one latest record per business key. RANK and DENSE_RANK can return multiple records when ties exist, which would cause MERGE failures. This was the exact solution I implemented to resolve duplicate-row errors in Snowflake Tasks.
