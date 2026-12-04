@@ -2694,29 +2694,39 @@ MERGE is ideal for CDC pipelines because it can insert new records and update ex
 
 ### Answer
 
-- Dimension Table	Fact Table
+| Dimension Table | Fact Table |
+|----------------|------------|
+| Stores descriptive information | Stores measurable events |
+| Contains attributes | Contains metrics |
+| Usually smaller in size | Usually larger in size |
+| Used for filtering and grouping | Used for aggregations and calculations |
+| Example: Customers | Example: Claims |
+| Example: Agents | Example: Transactions |
+| Example: Policies | Example: Sales |
 
-- Stores descriptive information	Stores measurable events
+### Project Example
 
-- Contains attributes	Contains metrics
+| Dimension Tables | Fact Tables |
+|------------------|------------|
+| DIM_CUSTOMERS | FCT_CLAIMS |
+| DIM_AGENTS | Claim Metrics |
+| DIM_POLICIES | Claim Amount |
+| Customer Attributes | Business Transactions |
 
-- Usually smaller	Usually larger
+### Answer
 
-- Used for filtering	Used for aggregation
+A Dimension table contains descriptive business information such as customer details, agent details, or policy information.
 
-- Example: Customers	Example: Claims
+A Fact table contains measurable business events such as claims, transactions, revenue, or sales.
 
-- Example: Agents	Example: Transactions
+In my project:
 
-- Project Example
+- `DIM_CUSTOMERS` stores customer information.
+- `DIM_AGENTS` stores agent information.
+- `DIM_POLICIES` stores policy information.
+- `FCT_CLAIMS` stores claim transactions and business metrics.
 
-- Dimension Tables	Fact Tables
-
-- DIM_CUSTOMERS	FCT_CLAIMS
-
-- DIM_AGENTS	
-
-- DIM_POLICIES	
+Fact tables are typically larger and contain numerical measures, while Dimension tables provide context for analysis.
 
 Answer
 
@@ -2728,24 +2738,28 @@ Dimension tables store descriptive business attributes, whereas Fact tables stor
 
 The business requirement was to preserve historical data.
 
--  SCD Type 1	SCD Type 2
+| SCD Type 1 | SCD Type 2 |
+|------------|------------|
+| Overwrites old values | Preserves old values |
+| No history maintained | Full history maintained |
+| Stores current state only | Stores all versions |
+| Simpler implementation | More suitable for auditing |
+| Historical data is lost | Historical data is retained |
+| Good for current-state reporting | Good for trend and historical analysis |
 
--  Overwrites old values	Preserves old values
+### Example
 
--  No history maintained	Full history maintained
+Suppose a customer changes city:
 
--  Stores current state only	Stores all versions
-
--  Simpler	More suitable for auditing
-
-Example
-
-Customer City Changes
+```text
+Customer 1
 
 Chicago
-↓
+    ↓
+
 Mumbai
-↓
+    ↓
+
 Bangalore
 
 With SCD Type 2:
@@ -2761,17 +2775,28 @@ I selected SCD Type 2 because business users needed historical tracking. Type 1 
 
 ### Answer
 
--  dbt Snapshot	Incremental Model
+| dbt Snapshot | Incremental Model |
+|-------------|------------------|
+| Preserves history | Does not preserve history |
+| Implements SCD Type 2 | Optimizes processing |
+| Creates multiple versions of a record | Maintains only the latest version |
+| Used for auditing and compliance | Used for performance optimization |
+| Tracks changes over time | Processes only new or changed records |
+| Stores historical data | Stores current data state |
+| Useful for trend analysis | Useful for faster data loading |
 
--  Preserves history	Does not preserve history
+### Example
 
--  Implements SCD Type 2	Optimizes processing
+#### dbt Snapshot
 
--  Creates multiple versions	Maintains latest version
+Customer changes city:
 
--  Used for audits	Used for performance
-
--  Tracks changes over time	Processes only new data
+```text
+Chicago
+   ↓
+Mumbai
+   ↓
+Bangalore
 
 Answer
 
@@ -2823,11 +2848,23 @@ Running totals are commonly used in financial reporting, sales trend analysis, a
 
 ### Answer
 
-WHERE	                                    HAVING
-------------------------------   -------------------------------
-Filters rows before aggregation	  Filters rows after aggregation
-Cannot use aggregate functions	  Can use aggregate functions
-Executes first	                  Executes after GROUP BY
+| WHERE | HAVING |
+|--------|--------|
+| Filters rows before aggregation | Filters rows after aggregation |
+| Cannot use aggregate functions directly | Can use aggregate functions |
+| Executes before GROUP BY | Executes after GROUP BY |
+| Works on individual rows | Works on grouped data |
+| Used to filter source records | Used to filter aggregated results |
+
+### Example Using WHERE
+
+```sql
+SELECT *
+FROM EMPLOYEE
+WHERE SALARY > 10000;
+
+```
+
 
 Example
 
@@ -2854,15 +2891,28 @@ WHERE filters individual records before grouping, whereas HAVING filters aggrega
 
 ### Answer
 
-### CTE	Subquery
+| CTE (Common Table Expression) | Subquery |
+|------------------------------|----------|
+| Improves readability | Can become complex for large queries |
+| Can be referenced multiple times | Typically used once |
+| Easier to debug and maintain | Harder to debug |
+| Better for complex transformations | Better for simple logic |
+| Improves query organization | Query can become nested |
+| Defined using WITH clause | Written inside SELECT, FROM, or WHERE clause |
+| Preferred in ETL/Data Engineering projects | Often used for simple filtering |
 
--  Improves readability	Can become complex
+### CTE Example
 
--  Reusable	Typically used once
+```sql
+WITH HIGH_SALARY_EMPLOYEES AS
+(
+    SELECT *
+    FROM EMPLOYEE
+    WHERE SALARY > 10000
+)
+SELECT *
+FROM HIGH_SALARY_EMPLOYEES;
 
--  Easier debugging	Harder debugging
-
--  Good for multiple transformations	Good for simple logic
 
 ### CTE Example
 
@@ -2875,7 +2925,7 @@ WHERE SALARY > 10000
 )
 SELECT *
 FROM HIGH_SALARY;
- 
+
 
 ```
 Answer
@@ -2903,15 +2953,38 @@ ROW_NUMBER is the safest approach for duplicate removal because it guarantees ex
 
 
 
-### Q. Why Did You Use ROW_NUMBER Instead of RANK or DENSE_RANK?
+### Q. Why Did You Use ROW_NUMBER() Instead of RANK() or DENSE_RANK()?
 
 ### Answer
 
-Function	                Returns Unique Record?	        Suitable for Deduplication?
---------------            ---------------------------     -----------------------------
-ROW_NUMBER()	              ✅ Yes                        	✅ Yes
-RANK()	                    ❌ No	                        ❌ No
-DENSE_RANK()	              ❌ No	                        ❌ No
+| Function | Returns Exactly One Record Per Group? | Suitable for Deduplication? |
+|----------|--------------------------------------|-----------------------------|
+| ROW_NUMBER() | ✅ Yes | ✅ Yes |
+| RANK() | ❌ No | ❌ No |
+| DENSE_RANK() | ❌ No | ❌ No |
+
+### Example Dataset
+
+| CUSTOMER_ID | UPDATED_AT |
+|------------|------------|
+| 1 | 2026-12-01 10:00:00 |
+| 1 | 2026-12-01 12:00:00 |
+| 1 | 2026-12-01 14:00:00 |
+
+### ROW_NUMBER()
+
+```sql
+SELECT
+    CUSTOMER_ID,
+    UPDATED_AT,
+    ROW_NUMBER() OVER
+    (
+        PARTITION BY CUSTOMER_ID
+        ORDER BY UPDATED_AT DESC
+    ) AS RN
+FROM CUSTOMER;
+```
+
 
 ### Answer
 
