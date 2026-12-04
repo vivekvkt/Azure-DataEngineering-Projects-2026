@@ -1634,16 +1634,18 @@ dbt execution workflow
 ### Sample Dataset
 
 
-EMPLOYEE_ID | EMPLOYEE_NAME | DEPARTMENT | SALARY
---------------------------------------------------
-101         | Vivek         | IT         | 10000
-102         | Ankit         | IT         | 9000
-103         | Rahul         | IT         | 9000
-104         | Mohit         | IT         | 8000
-105         | Priya         | HR         | 12000
-106         | Neha          | HR         | 11000
-107         | Pooja         | HR         | 11000
-108         | Riya          | HR         | 10000
+### Sample Dataset
+
+| EMPLOYEE_ID | EMPLOYEE_NAME | DEPARTMENT | SALARY |
+|------------|---------------|------------|--------|
+| 101 | Vivek | IT | 10000 |
+| 102 | Ankit | IT | 9000 |
+| 103 | Rahul | IT | 9000 |
+| 104 | Mohit | IT | 8000 |
+| 105 | Priya | HR | 12000 |
+| 106 | Neha | HR | 11000 |
+| 107 | Pooja | HR | 11000 |
+| 108 | Riya | HR | 10000 |
 
 
 1. ROW_NUMBER()
@@ -1661,21 +1663,25 @@ FROM employee;
 
 Output
 
-EMPLOYEE_NAME   SALARY   ROW_NUMBER
------------------------------------
-Priya           12000    1
-Neha            11000    2
-Pooja           11000    3
-Vivek           10000    4
-Riya            10000    5
-Ankit            9000    6
-Rahul            9000    7
-Mohit            8000    8
+### ROW_NUMBER() Output
+
+| EMPLOYEE_NAME | SALARY | ROW_NUMBER |
+|--------------|--------|------------|
+| Priya | 12000 | 1 |
+| Neha | 11000 | 2 |
+| Pooja | 11000 | 3 |
+| Vivek | 10000 | 4 |
+| Riya | 10000 | 5 |
+| Ankit | 9000 | 6 |
+| Rahul | 9000 | 7 |
+| Mohit | 8000 | 8 |
 
 
-ROW_NUMBER always assigns a unique sequence number.
-Even duplicate salaries receive different numbers.
-Best for deduplication.
+- ROW_NUMBER always assigns a unique sequence number.
+
+- Even duplicate salaries receive different numbers.
+
+- Best for deduplication.
 
 
 2. RANK()
@@ -1691,8 +1697,9 @@ ORDER BY salary DESC
 ) AS rank_no
 FROM employee;
 
-Output
+### RANK() Output
 
+```text
 EMPLOYEE_NAME   SALARY   RANK
 -----------------------------
 Priya           12000      1
@@ -1703,6 +1710,32 @@ Riya            10000      4
 Ankit            9000      6
 Rahul            9000      6
 Mohit            8000      8
+```
+
+### Explanation
+
+```text
+1
+2
+2
+4
+4
+6
+6
+8
+```
+
+- Ranks are skipped after duplicate values.
+
+Example:
+
+11000 appears twice and both employees get Rank = 2.
+
+Therefore Rank = 3 is skipped.
+
+Similarly, 10000 appears twice and both employees get Rank = 4.
+
+Therefore Rank = 5 is skipped.
 
 RANK skips numbers after ties.
 
@@ -1722,18 +1755,87 @@ ORDER BY salary DESC
 FROM employee;
 
 
+### DENSE_RANK() Output
+
+```text
 EMPLOYEE_NAME   SALARY   DENSE_RANK
 -----------------------------------
-Priya           12000      1
-Neha            11000      2
-Pooja           11000      2
-Vivek           10000      3
-Riya            10000      3
-Ankit            9000      4
-Rahul            9000      4
-Mohit            8000      5
+Priya           12000          1
+Neha            11000          2
+Pooja           11000          2
+Vivek           10000          3
+Riya            10000          3
+Ankit            9000          4
+Rahul            9000          4
+Mohit            8000          5
+```
+
+### Explanation
+
+```text
+1
+2
+2
+3
+3
+4
+4
+5
+```
 
 No gaps after duplicate values.
+
+Example:
+
+11000 appears twice and both employees get DENSE_RANK = 2.
+
+The next rank becomes 3.
+
+Similarly, 10000 appears twice and both employees get DENSE_RANK = 3.
+
+The next rank becomes 4.
+
+Unlike RANK(), DENSE_RANK() does not skip numbers.
+```
+
+### Interview Answer
+
+```text
+RANK()  -> Skips numbers after duplicates
+DENSE_RANK() -> Does not skip numbers
+ROW_NUMBER() -> Always generates unique numbers
+```
+
+Example:
+
+RANK()
+
+```text
+1
+2
+2
+4
+```
+
+DENSE_RANK()
+
+```text
+1
+2
+2
+3
+```
+
+ROW_NUMBER()
+
+```text
+1
+2
+3
+4
+```
+
+###
 
 1
 
@@ -1743,7 +1845,7 @@ No gaps after duplicate values.
 
 3
 
-Client Question
+- Client Question
 
 Which would you use for second highest salary?
 
@@ -1779,25 +1881,65 @@ OVER
 SQL
 
 
+### LAG() Example
+
+#### SQL
+
+```sql
 SELECT
-employee_name,
-salary,
-LAG(salary) OVER
-(
-ORDER BY salary DESC
-) AS previous_salary
+    employee_name,
+    salary,
+    LAG(salary) OVER
+    (
+        ORDER BY salary DESC
+    ) AS previous_salary
 FROM employee;
+```
 
-Output
+#### Output
 
+```text
 EMPLOYEE_NAME   SALARY   PREVIOUS_SALARY
 ----------------------------------------
 Priya           12000    NULL
 Neha            11000    12000
 Pooja           11000    11000
 Vivek           10000    11000
+Riya            10000    10000
+Ankit            9000    10000
+Rahul            9000     9000
+Mohit            8000     9000
+```
 
-LAG returns previous row value.
+#### Explanation
+
+LAG() returns the value from the previous row within the window.
+
+Example:
+
+```text
+Priya -> No previous row -> NULL
+
+Neha  -> Previous salary is 12000
+
+Pooja -> Previous salary is 11000
+
+Vivek -> Previous salary is 11000
+```
+
+#### Interview Answer
+
+```text
+LAG() is used to compare the current row with the previous row.
+
+Common use cases:
+
+- Previous Month Sales
+- Previous Day Revenue
+- Customer Activity Comparison
+- Trend Analysis
+- Change Detection
+```
 
 Trend Analysis
 
@@ -1805,121 +1947,258 @@ Previous Month Revenue
 
 Previous Day Sales
 
-5. LEAD()
+### LEAD() Example
 
-SQL
+#### SQL
 
-
+```sql
 SELECT
-employee_name,
-salary,
-LEAD(salary) OVER
-(
-ORDER BY salary DESC
-) AS next_salary
+    employee_name,
+    salary,
+    LEAD(salary) OVER
+    (
+        ORDER BY salary DESC
+    ) AS next_salary
 FROM employee;
+```
 
+#### Output
 
-Output:
-
+```text
 EMPLOYEE_NAME   SALARY   NEXT_SALARY
 ------------------------------------
 Priya           12000    11000
 Neha            11000    11000
 Pooja           11000    10000
+Vivek           10000    10000
+Riya            10000     9000
+Ankit            9000     9000
+Rahul            9000     8000
+Mohit            8000     NULL
+```
 
+#### Explanation
+
+LEAD() returns the value from the next row within the window.
+
+Example:
+
+```text
+Priya -> Next salary is 11000
+
+Neha  -> Next salary is 11000
+
+Pooja -> Next salary is 10000
+
+Mohit -> No next row -> NULL
+```
+
+#### Common Use Cases
+
+```text
 Forecasting
 
 Month-over-Month Analysis
 
 Future Comparison
 
-6. FIRST_VALUE()
+Next Transaction Analysis
 
-SQL
+Future Revenue Comparison
 
+Customer Journey Analysis
+```
 
+#### Interview Answer
+
+```text
+LEAD() is used when we need to compare the current row with the next row.
+
+It is commonly used in forecasting, trend analysis, next-period comparisons, and customer behavior analysis.
+```
+
+### FIRST_VALUE() Example
+
+#### SQL
+
+```sql
 SELECT
-employee_name,
-salary,
-FIRST_VALUE(salary)
-OVER
-(
-ORDER BY salary DESC
-) AS highest_salary
+    employee_name,
+    salary,
+    FIRST_VALUE(salary)
+    OVER
+    (
+        ORDER BY salary DESC
+    ) AS highest_salary
 FROM employee;
+```
 
-Output:
+#### Output
 
+```text
 EMPLOYEE_NAME   SALARY   HIGHEST_SALARY
 ---------------------------------------
-Priya           12000    12000
-Neha            11000    12000
-Pooja           11000    12000
+Priya           12000          12000
+Neha            11000          12000
+Pooja           11000          12000
+Vivek           10000          12000
+Riya            10000          12000
+Ankit            9000          12000
+Rahul            9000          12000
+Mohit            8000          12000
+```
 
-Returns first value from window.
+#### Explanation
 
+```text
+FIRST_VALUE() returns the first value from the window.
 
-7. LAST_VALUE()
+Since the data is ordered by SALARY DESC,
 
-SQL
+the first value is always 12000.
 
+Therefore every row gets 12000 as HIGHEST_SALARY.
+```
 
+#### Common Use Cases
+
+```text
+Highest Salary Analysis
+
+Top Revenue Analysis
+
+Best Selling Product
+
+Maximum Value Comparison
+```
+
+---
+
+### LAST_VALUE() Example
+
+#### SQL
+
+```sql
 SELECT
-employee_name,
-salary,
-LAST_VALUE(salary)
-OVER
-(
-ORDER BY salary DESC
-ROWS BETWEEN UNBOUNDED PRECEDING
-AND UNBOUNDED FOLLOWING
-) AS lowest_salary
+    employee_name,
+    salary,
+    LAST_VALUE(salary)
+    OVER
+    (
+        ORDER BY salary DESC
+        ROWS BETWEEN UNBOUNDED PRECEDING
+        AND UNBOUNDED FOLLOWING
+    ) AS lowest_salary
 FROM employee;
+```
 
+#### Output
 
-Output
-
+```text
 EMPLOYEE_NAME   SALARY   LOWEST_SALARY
 --------------------------------------
-Priya           12000    8000
-Neha            11000    8000
+Priya           12000          8000
+Neha            11000          8000
+Pooja           11000          8000
+Vivek           10000          8000
+Riya            10000          8000
+Ankit            9000          8000
+Rahul            9000          8000
+Mohit            8000          8000
+```
 
-8. NTILE()
+#### Explanation
 
-SQL
+```text
+LAST_VALUE() returns the last value from the window.
 
+The lowest salary is 8000.
 
+Therefore every row gets 8000 as LOWEST_SALARY.
+```
+
+#### Common Use Cases
+
+```text
+Minimum Salary Analysis
+
+Lowest Revenue Comparison
+
+Worst Performing Product
+
+Bottom Ranked Records
+```
+
+---
+
+### NTILE() Example
+
+#### SQL
+
+```sql
 SELECT
-employee_name,
-salary,
-NTILE(4)
-OVER
-(
-ORDER BY salary DESC
-) AS quartile
+    employee_name,
+    salary,
+    NTILE(4)
+    OVER
+    (
+        ORDER BY salary DESC
+    ) AS quartile
 FROM employee;
+```
 
-Output:
+#### Output
 
+```text
 EMPLOYEE_NAME   SALARY   QUARTILE
 ---------------------------------
-Priya           12000      1
-Neha            11000      1
-Pooja           11000      2
-Vivek           10000      2
-Ankit            9000      3
-Rahul            9000      3
-Mohit            8000      4
+Priya           12000        1
+Neha            11000        1
+Pooja           11000        2
+Vivek           10000        2
+Riya            10000        3
+Ankit            9000        3
+Rahul            9000        4
+Mohit            8000        4
+```
 
-NTILE divides records into equal groups.
+#### Explanation
 
+```text
+NTILE(4) divides the dataset into 4 equal groups.
+
+Quartile 1 = Highest values
+
+Quartile 4 = Lowest values
+```
+
+#### Common Use Cases
+
+```text
 Customer Segmentation
 
 Risk Categories
 
 Quartile Analysis
 
+Revenue Classification
+
+Sales Performance Grouping
+
+Credit Score Classification
+```
+
+#### Interview Answer
+
+```text
+NTILE() is used when we need to divide records into equal-sized groups.
+
+For example:
+
+Top 25% Customers
+Top 25% Products
+High Risk vs Low Risk Segments
+```
 
 Most Important Client Question
 
