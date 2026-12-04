@@ -1445,11 +1445,11 @@ Data Tests
 
 ### Q. Have you used Macros in your project?
 
-Since your current project doesn't actually use custom macros, don't claim that you did.
 
-Say:
 
 - In this project I primarily used dbt sources, snapshots, tests, and models. I understand macros and   where they fit. Macros are used to make SQL logic reusable and avoid duplication. For example, our ROW_NUMBER deduplication logic could be converted into a reusable macro if multiple models required the same implementation.
+
+```text
 
 -- What is a Macro?
 
@@ -1457,6 +1457,7 @@ Answer:
 
 A dbt Macro is a reusable Jinja-based function that generates SQL dynamically and helps eliminate repetitive logic across models.
 
+```
 
 ## Difference Between Macro and Model
 
@@ -1476,6 +1477,8 @@ A dbt Macro is a reusable Jinja-based function that generates SQL dynamically an
 
 ## Difference between dbt run and dbt build
 
+```text
+
 | dbt run | dbt build |
 |----------|-----------|
 | Executes models only | Executes selected supported resources |
@@ -1483,6 +1486,7 @@ A dbt Macro is a reusable Jinja-based function that generates SQL dynamically an
 | Does not execute snapshots or seeds | Can execute snapshots and seeds |
 | Useful for model execution | Useful for integrated build and validation |
 
+```
 
 
 "dbt build is used to build and test the dbt project. It executes selected resources such as seeds, models, snapshots and tests in dependency order. It also respects test failures and upstream dependencies."
