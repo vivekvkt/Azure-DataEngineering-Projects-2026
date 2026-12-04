@@ -1800,11 +1800,12 @@ Unlike RANK(), DENSE_RANK() does not skip numbers.
 
 ### Interview Answer
 
-```text
-RANK()  -> Skips numbers after duplicates
-DENSE_RANK() -> Does not skip numbers
-ROW_NUMBER() -> Always generates unique numbers
-```
+| Function | Behavior |
+|----------|----------|
+| ROW_NUMBER() | Always generates unique numbers |
+| RANK() | Skips numbers after duplicates |
+| DENSE_RANK() | Does not skip numbers after duplicates |
+
 
 Example:
 
