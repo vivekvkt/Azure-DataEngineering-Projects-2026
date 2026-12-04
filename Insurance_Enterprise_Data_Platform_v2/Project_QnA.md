@@ -1783,6 +1783,8 @@ Mohit            8000          5
 5
 ```
 
+```text 
+
 No gaps after duplicate values.
 
 Example:
@@ -1796,55 +1798,18 @@ Similarly, 10000 appears twice and both employees get DENSE_RANK = 3.
 The next rank becomes 4.
 
 Unlike RANK(), DENSE_RANK() does not skip numbers.
+
 ```
 
-### Interview Answer
+```text 
 
-| Function | Behavior |
-|----------|----------|
-| ROW_NUMBER() | Always generates unique numbers |
-| RANK() | Skips numbers after duplicates |
-| DENSE_RANK() | Does not skip numbers after duplicates |
+| Function | Behavior | Example Output |
+|----------|----------|----------------|
+| ROW_NUMBER() | Always generates unique numbers | 1, 2, 3, 4 |
+| RANK() | Skips numbers after duplicates | 1, 2, 2, 4 |
+| DENSE_RANK() | Does not skip numbers after duplicates | 1, 2, 2, 3 |
 
-
-Example:
-
-RANK()
-
-```text
-1
-2
-2
-4
 ```
-
-DENSE_RANK()
-
-```text
-1
-2
-2
-3
-```
-
-ROW_NUMBER()
-
-```text
-1
-2
-3
-4
-```
-
-###
-
-1
-
-2
-
-2
-
-3
 
 - Client Question
 
