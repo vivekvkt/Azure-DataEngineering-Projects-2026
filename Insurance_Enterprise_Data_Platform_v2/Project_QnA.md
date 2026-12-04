@@ -1,5 +1,23 @@
 <h2 align="center">🏗️ Interview Questions</h2>
 
+
+# Insurance Enterprise Data Platform - Interview Q&A
+
+## Table of Contents
+
+1. Project Overview
+2. Architecture
+3. CDC Concepts
+4. Snowflake Concepts
+5. dbt Concepts
+6. Data Modeling
+7. SQL Scenarios
+8. Window Functions
+9. Performance Questions
+10. Client Round Questions
+
+
+
 <p align="center">
 <img src="https://github.com/vivekvkt/Azure-DataEngineering-Projects-2026/blob/main/Insurance_Enterprise_Data_Platform_v2/architecture/Insurance_Enterprise_Data_Platform_Architecture.png" alt="Insurance Enterprise Data Platform Architecture" width="900">
 </p>
@@ -59,7 +77,6 @@ The source tables contain an updated_at column.
 
 Airflow stores the last processed watermark and extracts only rows with:
 
-SQL
 
 updated_at > last_watermark
 
@@ -156,7 +173,7 @@ MERGE requires one source record per target key.
 
 I added ROW_NUMBER deduplication:
 
-SQL
+```sql
 ROW_NUMBER() OVER
 (
 PARTITION BY CUSTOMER_ID
@@ -165,9 +182,9 @@ ORDER BY UPDATED_AT DESC
 
 Then:
 
-SQL
 WHERE RN = 1
 
+```
 which keeps only the latest version.
 
 ## 8. Bronze vs Silver vs Gold
@@ -551,7 +568,7 @@ CUSTOMER_ID = 1
 
 I implemented deduplication.
 
-SQL
+```sql
 ROW_NUMBER() OVER
 (
 PARTITION BY CUSTOMER_ID
@@ -560,9 +577,10 @@ ORDER BY UPDATED_AT DESC
 
 Then I selected:
 
-SQL
+
 WHERE RN = 1
- 
+
+```
 
 - Only the latest record is used.
 
@@ -578,7 +596,7 @@ WHERE RN = 1
 
 ### Example:
 
-SQL
+```sql
 ROW_NUMBER()
 OVER
 (
@@ -595,6 +613,8 @@ Older versions:
 
 
 RN > 1
+
+```
 
 are ignored.
 
@@ -976,6 +996,10 @@ emp_id	    name	department
 A snapshot preserves both versions and their validity periods.
 
 ### Snapshot SQL example:
+
+
+```sql
+
 {% snapshot employee_snapshot %}
 
 {{
@@ -995,6 +1019,7 @@ FROM {{ source('raw', 'employee') }}
 
 {% endsnapshot %}
 
+```
 
 ### Run the snapshot:
 - dbt snapshot
@@ -1018,12 +1043,16 @@ dbt run --select employee_model
 
 
 ### Example model:
+
+```sql
+
 SELECT
     emp_id,
     name,
     department
 FROM {{ source('raw', 'employee') }}
 
+```
 
 ### 3. dbt debug
 Purpose: Checks whether dbt is configured correctly and can connect to the database. 
@@ -1232,6 +1261,7 @@ US	United States
 UK	United Kingdom
 
 You can also reference the seed inside a model:
+
 SELECT *
 FROM {{ ref('country_codes') }}
 
@@ -1275,6 +1305,9 @@ But with dbt snapshots, we can retain the old IT record and the new HR record.
 
 Example:
 
+
+```sql
+
 {% snapshot employee_snapshot %}
 
 {{
@@ -1294,6 +1327,7 @@ FROM {{ source('raw', 'employee') }}
 
 {% endsnapshot %}
 
+```
 
 Run:
 dbt snapshot
@@ -1654,7 +1688,7 @@ dbt execution workflow
 
 1. ROW_NUMBER()
 
-SQL
+```sql
 
 SELECT
 employee_name,
@@ -1664,6 +1698,8 @@ ROW_NUMBER() OVER
 ORDER BY salary DESC
 ) AS rn
 FROM employee;
+
+```
 
 Output
 
@@ -1690,7 +1726,7 @@ Output
 
 2. RANK()
 
-SQL
+```sql
 
 SELECT
 employee_name,
@@ -1701,9 +1737,12 @@ ORDER BY salary DESC
 ) AS rank_no
 FROM employee;
 
+```
+
 ### RANK() Output
 
 ```text
+
 EMPLOYEE_NAME   SALARY   RANK
 -----------------------------
 Priya           12000      1
@@ -1714,6 +1753,7 @@ Riya            10000      4
 Ankit            9000      6
 Rahul            9000      6
 Mohit            8000      8
+
 ```
 
 ### Explanation
@@ -1747,7 +1787,7 @@ RANK skips numbers after ties.
 
 3. DENSE_RANK()
 
-SQL
+```sql
 
 SELECT
 employee_name,
@@ -1758,10 +1798,12 @@ ORDER BY salary DESC
 ) AS dense_rank_no
 FROM employee;
 
+```
 
 ### DENSE_RANK() Output
 
 ```text
+
 EMPLOYEE_NAME   SALARY   DENSE_RANK
 -----------------------------------
 Priya           12000          1
@@ -1772,6 +1814,7 @@ Riya            10000          3
 Ankit            9000          4
 Rahul            9000          4
 Mohit            8000          5
+
 ```
 
 ### Explanation
@@ -2181,13 +2224,16 @@ ROW_NUMBER()
 
 Example:
 
-SQL
+```sql
+
 ROW_NUMBER()
 OVER
 (
 PARTITION BY CUSTOMER_ID
 ORDER BY UPDATED_AT DESC
 )
+
+```
 
 Reason:
 
@@ -2250,7 +2296,7 @@ FROM CUSTOMER;
 
 is better than:
 
-SQL
+```sql
 
 SELECT *,
 ROW_NUMBER() OVER (
@@ -2258,6 +2304,8 @@ PARTITION BY CUSTOMER_ID
 ORDER BY UPDATED_AT DESC
 ) RN
 FROM CUSTOMER;
+
+```
 
 because the second query performs unnecessary work.
 
@@ -2283,7 +2331,7 @@ Need First Record Per Group
 
 Examples:
 
-SQL
+```sql
 
 ROW_NUMBER()
 OVER
@@ -2292,13 +2340,16 @@ PARTITION BY CUSTOMER_ID
 ORDER BY UPDATED_AT DESC
 )
 
+```
+
 Keep latest customer record.
 
 Scenario 2: Need Top Employee Per Department
 
 Use ROW_NUMBER
 
-SQL
+```sql
+
 SELECT *
 FROM
 (
@@ -2312,11 +2363,13 @@ FROM EMPLOYEE
 )
 WHERE RN = 1;
 
+```
+
 Scenario 3: Need Second Highest Salary
 
 Use DENSE_RANK
 
-SQL
+```sql
 
 SELECT *
 FROM
@@ -2330,11 +2383,13 @@ FROM EMPLOYEE
 )
 WHERE DR = 2;
 
+```
+
 Scenario 4: Need Salary Ranking
 
 Use RANK
 
-SQL
+```sql
 
 SELECT *,
 RANK() OVER
@@ -2342,6 +2397,8 @@ RANK() OVER
 ORDER BY SALARY DESC
 ) RANK_NO
 FROM EMPLOYEE;
+
+```
 
 Best Interview Answer
 
@@ -2398,12 +2455,15 @@ CUSTOMER_ID
 
 Then use:
 
-SQL
+```sql
+
 SELECT
 CUSTOMER_ID,
 CUSTOMER_NAME,
 UPDATED_AT
 FROM CUSTOMER;
+
+```
 
 This is the most efficient solution.
 
@@ -2411,10 +2471,14 @@ Scenario 2: Incremental CDC Processing (Your Project)
 
 Instead of scanning 100M records:
 
-SQL
+
+```sql
+
 SELECT *
 FROM CUSTOMER
 WHERE UPDATED_AT > :LAST_WATERMARK;
+
+```
 
 This is what you implemented.
 
@@ -2424,25 +2488,28 @@ For large datasets I avoid full table scans. I would use incremental extraction 
 
 Example:
 
-SQL
+```sql
+
 SELECT *
 FROM CUSTOMERS
 WHERE UPDATED_AT > :LAST_PROCESSED_TIMESTAMP;
+
+```
 
 Scenario 3: Find Latest Record But No Duplicates
 
 Suppose customer records are unique and you want the latest update:
 
-SQL
+```sql
 
 SELECT *
 FROM CUSTOMER
 ORDER BY UPDATED_AT DESC
 LIMIT 1;
 
-Don't use:
+```
 
-SQL
+Don't use:
 
 ROW_NUMBER()
 
@@ -2452,7 +2519,7 @@ Scenario 4: Need Top 10 Highest Salaries
 
 Use:
 
-SQL
+```sql
 
 SELECT *
 FROM EMPLOYEE
@@ -2461,7 +2528,6 @@ LIMIT 10;
 
 Better than:
 
-SQL
 
 SELECT *
 FROM
@@ -2475,13 +2541,16 @@ FROM EMPLOYEE
 )
 WHERE RN <= 10;
 
+
+```
+
 for simple top-N retrieval.
 
 Scenario 5: Duplicates Exist
 
 Now ROW_NUMBER becomes useful.
 
-SQL
+```sql
 
 SELECT *
 FROM
@@ -2495,6 +2564,8 @@ ORDER BY UPDATED_AT DESC
 FROM CUSTOMER
 )
 WHERE RN = 1;
+
+```
 
 This is exactly what you implemented in Snowflake Tasks.
 
@@ -2516,3 +2587,277 @@ For salary ranking I would use RANK or DENSE_RANK.
 For second-highest salary I prefer DENSE_RANK because it handles ties without gaps.
 
 My primary principle is: use the simplest query that satisfies the business requirement.
+
+
+
+
+Q. Why Streams Instead of Querying Bronze Directly?
+Answer
+
+Snowflake Streams capture only the data that has changed since the last consumption.
+
+Benefits
+Processes only changed records
+Reduces compute cost
+Eliminates unnecessary full table scans
+Improves CDC efficiency
+Supports near real-time processing
+Interview Answer
+
+I used Streams because they automatically track INSERT, UPDATE, and DELETE operations. Instead of scanning the entire Bronze table repeatedly, downstream processes consume only changed records, making the CDC pipeline more efficient and cost-effective.
+
+Q. Why Tasks Instead of Airflow for the Silver Layer?
+
+Answer
+
+Apache Airflow and Snowflake Tasks serve different purposes.
+
+Airflow	Snowflake Tasks
+Workflow Orchestration	Data Processing Automation
+Manages External Systems	Runs Inside Snowflake
+Handles Scheduling Across Platforms	Executes SQL Near Data
+Ideal for Ingestion	Ideal for Transformations
+Interview Answer
+
+Airflow orchestrates the overall pipeline, while Snowflake Tasks process data inside Snowflake. This reduces data movement, lowers latency, and leverages Snowflake compute resources efficiently.
+
+Q. What Happens If a Task Fails?
+Answer
+
+A failed task stops processing until the issue is resolved.
+
+Monitoring Options
+Task History
+Query History
+Information Schema Views
+Account Usage Views
+Recovery Approach
+
+1. Review Task History
+2. Check Error Message
+3. Fix SQL Logic
+4. Resume or Re-run Task
+Interview Answer
+
+If a Task fails, I investigate the failure using Task History and Query History. After identifying the root cause, I fix the issue and rerun the task. Snowflake provides detailed execution logs which make troubleshooting straightforward.
+
+Q. Why MERGE Instead of INSERT?
+Answer
+
+MERGE supports multiple operations in a single statement.
+
+MERGE Capabilities
+INSERT
+UPDATE
+DELETE (optional)
+
+Example
+
+SQL
+
+MERGE INTO TARGET T
+USING SOURCE S
+ON T.CUSTOMER_ID = S.CUSTOMER_ID
+ 
+WHEN MATCHED THEN
+UPDATE SET T.NAME = S.NAME
+ 
+WHEN NOT MATCHED THEN
+INSERT
+(
+CUSTOMER_ID,
+NAME
+)
+VALUES
+(
+S.CUSTOMER_ID,
+S.NAME
+);
+Interview Answer
+
+MERGE is ideal for CDC pipelines because it can insert new records and update existing records in a single operation, eliminating the need for separate INSERT and UPDATE statements.
+
+Q. Difference Between Fact and Dimension Tables?
+
+Answer
+
+Dimension Table	Fact Table
+Stores descriptive information	Stores measurable events
+Contains attributes	Contains metrics
+Usually smaller	Usually larger
+Used for filtering	Used for aggregation
+Example: Customers	Example: Claims
+Example: Agents	Example: Transactions
+Project Example
+Dimension Tables	Fact Tables
+DIM_CUSTOMERS	FCT_CLAIMS
+DIM_AGENTS	
+DIM_POLICIES	
+Interview Answer
+
+Dimension tables store descriptive business attributes, whereas Fact tables store measurable business transactions and metrics.
+
+Q. Why Did You Choose SCD Type 2 Instead of Type 1?
+
+Answer
+
+The business requirement was to preserve historical data.
+
+SCD Type 1	SCD Type 2
+Overwrites old values	Preserves old values
+No history maintained	Full history maintained
+Stores current state only	Stores all versions
+Simpler	More suitable for auditing
+
+Example
+
+
+Customer City Changes
+ 
+Chicago
+↓
+Mumbai
+↓
+Bangalore
+
+With SCD Type 2:
+
+
+All three versions are preserved.
+Interview Answer
+
+I selected SCD Type 2 because business users needed historical tracking. Type 1 would overwrite previous values and lose change history.
+
+Q. Difference Between dbt Snapshot and Incremental Model?
+
+Answer
+
+dbt Snapshot	Incremental Model
+Preserves history	Does not preserve history
+Implements SCD Type 2	Optimizes processing
+Creates multiple versions	Maintains latest version
+Used for audits	Used for performance
+Tracks changes over time	Processes only new data
+Interview Answer
+
+Snapshots are used when history must be preserved. Incremental models are used when only new or changed records need processing for performance optimization.
+
+SQL Scenario Questions
+
+Q. Find Nth Highest Salary
+
+
+SELECT *
+FROM
+(
+SELECT *,
+DENSE_RANK() OVER
+(
+ORDER BY SALARY DESC
+) AS DR
+FROM EMPLOYEE
+)
+WHERE DR = N;
+Interview Answer
+
+DENSE_RANK is preferred because it handles duplicate salaries correctly without skipping ranks.
+
+Q. Running Total
+
+SELECT
+EMPLOYEE_ID,
+SALARY,
+SUM(SALARY)
+OVER
+(
+ORDER BY EMPLOYEE_ID
+) AS RUNNING_TOTAL
+FROM EMPLOYEE;
+Interview Answer
+
+Running totals are commonly used in financial reporting, sales trend analysis, and cumulative KPI calculations.
+
+Q. Difference Between WHERE and HAVING?
+
+Answer
+
+WHERE	HAVING
+Filters rows before aggregation	Filters rows after aggregation
+Cannot use aggregate functions	Can use aggregate functions
+Executes first	Executes after GROUP BY
+
+Example
+
+SELECT *
+FROM EMPLOYEE
+WHERE SALARY > 10000;
+
+
+SELECT DEPARTMENT,
+COUNT(*)
+FROM EMPLOYEE
+GROUP BY DEPARTMENT
+HAVING COUNT(*) > 5;
+Interview Answer
+
+WHERE filters individual records before grouping, whereas HAVING filters aggregated results after GROUP BY execution.
+
+Q. Difference Between CTE and Subquery?
+
+Answer
+
+CTE	Subquery
+Improves readability	Can become complex
+Reusable	Typically used once
+Easier debugging	Harder debugging
+Good for multiple transformations	Good for simple logic
+
+CTE Example
+
+
+WITH HIGH_SALARY AS
+(
+SELECT *
+FROM EMPLOYEE
+WHERE SALARY > 10000
+)
+SELECT *
+FROM HIGH_SALARY;
+ 
+Interview Answer
+
+I prefer CTEs for complex transformations because they improve readability and maintainability.
+
+Q. Delete Duplicate Records Using ROW_NUMBER()
+
+
+WITH CTE AS
+(
+SELECT *,
+ROW_NUMBER() OVER
+(
+PARTITION BY CUSTOMER_ID
+ORDER BY UPDATED_AT DESC
+) AS RN
+FROM CUSTOMER
+)
+DELETE FROM CTE
+WHERE RN > 1;
+Interview Answer
+
+ROW_NUMBER is the safest approach for duplicate removal because it guarantees exactly one surviving record for each business key.
+
+Most Important SQL Interview Question
+
+Q. Why Did You Use ROW_NUMBER Instead of RANK or DENSE_RANK?
+
+Answer
+
+Function	Returns Unique Record?	Suitable for Deduplication?
+ROW_NUMBER()	✅ Yes	✅ Yes
+RANK()	❌ No	❌ No
+DENSE_RANK()	❌ No	❌ No
+
+Interview Answer
+
+In my Snowflake CDC implementation, I used ROW_NUMBER because it guarantees exactly one latest record per business key. RANK and DENSE_RANK can return multiple records when ties exist, which would cause MERGE failures. This was the exact solution I implemented to resolve duplicate-row errors in Snowflake Tasks.
