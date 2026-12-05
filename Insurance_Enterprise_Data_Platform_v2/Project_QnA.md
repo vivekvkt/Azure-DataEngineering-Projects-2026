@@ -1106,15 +1106,14 @@ It can execute:
 - Tests
 - Snapshots
 - Seeds
-
 - It respects dependencies between resources.
-- Quick interview comparison
-- Command	Purpose
-- dbt snapshot	Capture historical data changes
-- dbt run	Execute models
-- dbt debug	Validate configuration and connection
-- dbt test	Validate data quality
-- dbt build	Build and test project resources
+
+### Command	Purpose
+- dbt snapshot      >>	Capture historical data changes
+- dbt run	          >> Execute models
+- dbt debug	        >> Validate configuration and connection
+- dbt test	        >> Validate data quality
+- dbt build	        >> Build and test project resources
 
 ## Important interview question
 ### Q: What is the difference between dbt run and dbt build?
@@ -1513,12 +1512,14 @@ A dbt Macro is a reusable Jinja-based function that generates SQL dynamically an
 
 ```text
 
-| dbt run | dbt build |
-|----------|-----------|
-| Executes models only | Executes selected supported resources |
-| Does not run tests | Runs associated tests |
-| Does not execute snapshots or seeds | Can execute snapshots and seeds |
-| Useful for model execution | Useful for integrated build and validation |
+
+| Feature | dbt run | dbt build |
+|----------|----------|----------|
+| Models | ✅ Executes models | ✅ Executes models |
+| Tests | ❌ Does not run tests | ✅ Runs associated tests |
+| Snapshots | ❌ Not executed | ✅ Can execute snapshots |
+| Seeds | ❌ Not executed | ✅ Can execute seeds |
+| Primary Use | Model execution | Full build & validation |
 
 ```
 
@@ -1666,10 +1667,7 @@ dbt execution workflow
    View documentation in the browser.
 
 
-1. ROW_NUMBER vs RANK vs DENSE_RANK
-
-
-### Sample Dataset
+### ROW_NUMBER vs RANK vs DENSE_RANK
 
 
 ### Sample Dataset
@@ -2764,9 +2762,9 @@ Bangalore
 
 With SCD Type 2:
 
-
 All three versions are preserved.
 
+```
 ### Answer
 
 I selected SCD Type 2 because business users needed historical tracking. Type 1 would overwrite previous values and lose change history.
@@ -2798,9 +2796,11 @@ Mumbai
    ↓
 Bangalore
 
-Answer
+
+Answer :
 
 Snapshots are used when history must be preserved. Incremental models are used when only new or changed records need processing for performance optimization.
+```
 
 ### SQL Scenario Questions
 
@@ -2821,7 +2821,7 @@ FROM EMPLOYEE
 WHERE DR = N;
 ```
 
-Answer
+Answer:
 
 DENSE_RANK is preferred because it handles duplicate salaries correctly without skipping ranks.
 
