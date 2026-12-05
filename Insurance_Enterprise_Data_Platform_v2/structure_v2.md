@@ -1,3 +1,6 @@
+## 📂 Project Structure
+
+```text
 Insurance_Enterprise_Data_Platform_v2
 │
 ├── airflow-docker/
@@ -74,3 +77,4 @@ Insurance_Enterprise_Data_Platform_v2
 ├── .gitignore
 │
 └── README.md
+```
